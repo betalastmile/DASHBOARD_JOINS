@@ -1,1741 +1,242 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<!-- ▼▼ VERSIÓN DE LA APP: cambia SOLO este número cada vez que subas una actualización ▼▼ -->
-<meta name="app-version" content="2026.12.16.1" />
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
-<title>Formulario de Referidos</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-
+<script>(function(){try{var t=localStorage.getItem('temaBET');if(!t)t=(matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="app-version" content="DASH.REF.1.0">
+<title>Dashboard de Referidos - BET</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root {
-  --blue: #000000;          /* negro del logo BET */
-  --blue-light: #f4fae6;    /* tinte lima muy claro */
-  --blue-mid: #cfe99a;
-  --lime: #90D000;          /* verde lima del logo BET */
-  --green: #5b8f00;
-  --red: #dc2626;
-  --gray: #f0f4f8;
-  --border: #d1dde8;
-  --text: #1a2535;
-  --muted: #64748b;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'IBM Plex Sans', Arial, sans-serif;
-  background: var(--gray);
-  color: var(--text);
-  padding: 24px 16px 60px;
-  min-height: 100vh;
-}
-form {
-  max-width: 660px;
-  margin: auto;
-  background: #fff;
-  padding: 32px 28px;
-  border-radius: 14px;
-  box-shadow: inset 0 5px 0 var(--lime), 0 8px 32px rgba(0,0,0,0.09);
-}
-h2 { text-align: center; color: var(--blue); font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-.subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-
-.section-divider {
-  margin: 24px 0 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--blue);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-}
-.section-divider::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--lime); }
-.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-
-label { display: block; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--text); }
-label span.req { color: var(--red); margin-left: 2px; }
-
-input[type=text], input[type=tel], input[type=date], select {
-  width: 100%;
-  padding: 10px 13px;
-  margin-top: 5px;
-  border-radius: 8px;
-  border: 1.5px solid var(--border);
-  font-size: 15px;
-  font-family: inherit;
-  background: #fafdff;
-  color: var(--text);
-  transition: border-color 0.2s;
-}
-input:focus, select:focus { outline: none; border-color: var(--blue); background: #fff; }
-.row { display: flex; gap: 12px; }
-.row > * { flex: 1; min-width: 0; }
-
-/* ── AUTOCOMPLETE ── */
-.autocomplete-wrap { position: relative; margin-top: 5px; }
-.autocomplete-wrap input { margin-top: 0; }
-.autocomplete-list {
-  position: absolute;
-  z-index: 999;
-  width: 100%;
-  background: #fff;
-  border: 1.5px solid var(--blue);
-  border-top: none;
-  border-radius: 0 0 8px 8px;
-  max-height: 220px;
-  overflow-y: auto;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
-  display: none;
-}
-.autocomplete-list.open { display: block; }
-.autocomplete-item {
-  padding: 10px 13px;
-  font-size: 14px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--gray);
-  color: var(--text);
-  transition: background 0.12s;
-}
-.autocomplete-item:last-child { border-bottom: none; }
-.autocomplete-item:hover, .autocomplete-item.active { background: var(--blue-light); color: var(--blue); }
-.autocomplete-item em { font-style: normal; font-weight: 700; color: var(--blue); }
-.autocomplete-empty { padding: 10px 13px; font-size: 13px; color: var(--muted); font-style: italic; }
-.autocomplete-loading { padding: 10px 13px; font-size: 13px; color: var(--muted); }
-
-#botonEnviar {
-  width: 100%;
-  margin-top: 26px;
-  padding: 14px;
-  background: var(--blue);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.1s;
-}
-#botonEnviar:hover { background: #2b2b2b; }
-#botonEnviar:active { transform: scale(0.98); }
-#botonEnviar:disabled { opacity: 0.55; cursor: not-allowed; }
-
-#status { margin-top: 14px; font-weight: 700; text-align: center; font-size: 14px; min-height: 20px; white-space: pre-line; }
-#status.ok   { color: var(--green); }
-#status.err  { color: var(--red); }
-#status.info { color: var(--muted); }
-
-/* ── VACANTES POR PUESTO ── */
-#vacantesBox { display: none; margin-top: 14px; }
-#vacantesTitulo { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-#vacantesAviso { display: none; font-size: 13px; font-weight: 600; margin-bottom: 10px; padding: 10px 12px; border-radius: 8px; white-space: pre-line; }
-#vacantesAviso.info { display: block; background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-mid); }
-#vacantesAviso.warn { display: block; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
-#vacantesAviso.err  { display: block; background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
-#filtroCiudadWrap { margin-top: 6px; }
-#filtroHint { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 14px; }
-#filtroCiudadWrap label { margin-top: 8px; font-size: 12px; color: var(--muted); }
-#filtroCiudadWrap input, #filtroCiudadWrap select { margin-top: 4px; }
-#vacantesLista {
-  max-height: 340px; overflow-y: auto; overscroll-behavior: contain;
-  padding: 2px 6px 0 2px; margin-bottom: 4px;
-  scrollbar-width: thin;
-}
-#vacantesLista::-webkit-scrollbar { width: 6px; }
-#vacantesLista::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
-.vac-card {
-  display: block; width: 100%; text-align: left; font-family: inherit;
-  background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
-  padding: 12px 14px; margin-bottom: 10px; cursor: pointer; color: var(--text);
-  transition: border-color 0.15s, background 0.15s;
-}
-.vac-card:hover { border-color: var(--blue); background: var(--blue-light); }
-.vac-card.sel { border-color: var(--lime); background: var(--blue-light); box-shadow: 0 0 0 2px var(--blue-mid); }
-.vac-card .vac-row { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
-.vac-card .vac-row span { color: var(--muted); font-weight: 600; }
-.vac-card .vac-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
-.vac-card .vac-tag { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: #dcfce7; color: #166534; }
-.vac-card.cartera { border-style: dashed; }
-.vac-card.cartera .vac-row { color: var(--muted); }
-.vac-card.cartera.sel .vac-row { color: var(--blue); }
-
-#folioBox {
-  display: none;
-  margin-top: 20px;
-  padding: 18px;
-  border-radius: 12px;
-  background: linear-gradient(120deg, var(--blue-light), #f0faff);
-  border: 1.5px solid var(--blue-mid);
-  text-align: center;
-}
-#folioBox h3 { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-#folioValue { font-size: 28px; font-weight: 900; letter-spacing: 2px; color: var(--blue); margin-bottom: 12px; }
-.folio-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.btn-ghost {
-  background: transparent;
-  color: var(--blue);
-  border: 1.5px solid var(--blue);
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.btn-ghost:hover { background: var(--blue-light); }
-
-/* ── INE / FOTO UPLOAD ── */
-.ine-section {
-  margin-top: 18px;
-  padding: 18px;
-  background: #f7fafd;
-  border: 1.5px dashed var(--border);
-  border-radius: 12px;
-}
-.ine-section-title {
-  font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.3px;
-  background: #000; border-bottom: 3px solid var(--lime);
-  margin: -18px -18px 16px; padding: 10px 14px;
-  border-radius: 10px 10px 0 0;
-  display: flex; align-items: center; gap: 10px;
-}
-.ine-section-title .ti {
-  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 7px;
-  background: var(--lime); display: flex; align-items: center; justify-content: center;
-}
-.ine-section-title .ti svg { width: 18px; height: 18px; stroke: #000; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ine-section-title .badge { margin-left: auto; background: var(--lime); color: #000; font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-.ine-slots { display: flex; gap: 12px; }
-.ine-slot { flex: 1; }
-.ine-slot label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 0; margin-bottom: 6px; }
-.drop-zone {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16/10;
-  border: 2px dashed var(--border);
-  border-radius: 10px;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-  overflow: hidden;
-}
-.drop-zone:hover, .drop-zone.dragover { border-color: var(--lime); background: var(--blue-light); }
-.drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-.drop-zone .dz-icon { font-size: 28px; margin-bottom: 4px; }
-.drop-zone .dz-label { font-size: 12px; color: var(--muted); text-align: center; padding: 0 8px; font-weight: 600; }
-.drop-zone .dz-hint { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-.drop-zone .preview-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: none; }
-.drop-zone.has-file .preview-img { display: block; }
-.drop-zone.has-file .dz-icon,
-.drop-zone.has-file .dz-label,
-.drop-zone.has-file .dz-hint { display: none; }
-.drop-zone .clear-btn {
-  display: none;
-  position: absolute;
-  top: 6px; right: 6px;
-  background: rgba(0,0,0,0.55);
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  width: 22px; height: 22px;
-  font-size: 13px;
-  line-height: 22px;
-  text-align: center;
-  cursor: pointer;
-  z-index: 2;
-  padding: 0;
-}
-.drop-zone.has-file .clear-btn { display: block; }
-.ine-status { margin-top: 8px; font-size: 12px; font-weight: 600; text-align: center; min-height: 16px; }
-.ine-status.ok   { color: var(--green); }
-.ine-status.warn { color: #f59e0b; }
-.ine-status.err  { color: var(--red); }
-
-/* drop-zone de una sola columna (cuenta) */
-.drop-zone-single { max-width: 320px; }
-
-#uploadProgress { display: none; margin-top: 12px; }
-#uploadProgress .prog-label { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
-#uploadTrack { background: #e5e7eb; height: 10px; border-radius: 8px; overflow: hidden; }
-#uploadBar { width: 0%; height: 100%; background: var(--lime); transition: width 0.2s; }
-#uploadPct { font-size: 11px; margin-top: 3px; color: var(--muted); }
-
-#cargandoCatalogos {
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-  padding: 8px 0 4px;
-}
-
-/* ── CONSULTA DE ESTATUS ── */
-#botonConsultar {
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px;
-  background: transparent;
-  color: var(--blue);
-  border: 1.5px solid var(--blue);
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-#botonConsultar:hover { background: var(--blue-light); }
-
-#modalEstatus {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: rgba(15, 23, 42, 0.55);
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-#modalEstatus.open { display: flex; }
-.modal-card {
-  position: relative;
-  width: 100%;
-  max-width: 420px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: #fff;
-  border-radius: 14px;
-  padding: 26px 22px 22px;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
-}
-.modal-card h3 { color: var(--blue); font-size: 18px; margin-bottom: 4px; text-align: center; }
-.modal-card .modal-sub { color: var(--muted); font-size: 13px; text-align: center; margin-bottom: 8px; }
-.modal-close {
-  position: absolute; top: 10px; right: 12px;
-  background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer;
-}
-#btnBuscarEstatus {
-  width: 100%;
-  margin-top: 14px;
-  padding: 12px;
-  background: var(--blue);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-}
-#btnBuscarEstatus:hover { background: #2b2b2b; }
-#btnBuscarEstatus:disabled { opacity: 0.55; cursor: not-allowed; }
-#estatusMsg { margin-top: 12px; font-size: 13px; font-weight: 700; text-align: center; min-height: 18px; }
-#estatusMsg.err  { color: var(--red); }
-#estatusMsg.info { color: var(--muted); }
-#estatusResultado { display: none; margin-top: 14px; border: 1.5px solid var(--blue-mid); border-radius: 12px; overflow: hidden; }
-.est-head { background: var(--blue-light); padding: 12px 14px; text-align: center; }
-.est-head .est-folio { font-size: 12px; color: var(--muted); font-weight: 600; }
-.est-badge {
-  display: inline-block; margin-top: 4px; padding: 5px 14px; border-radius: 20px;
-  background: var(--blue); color: #fff; font-size: 14px; font-weight: 700;
-}
-.est-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--gray); font-size: 14px; }
-.est-row span:first-child { color: var(--muted); font-weight: 600; }
-.est-row span:last-child { text-align: right; font-weight: 600; word-break: break-word; }
-
-/* ── MODO: REFERIR / REGULARIZAR ── */
-.modo-wrap { display: flex; gap: 12px; margin-top: 6px; }
-.modo-btn {
-  flex: 1; font-family: inherit; text-align: center; padding: 16px 10px;
-  border: 2px solid var(--border); border-radius: 12px; background: #fff; color: var(--text);
-  cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: center;
-  transition: border-color 0.15s, background 0.15s;
-}
-.modo-btn .mi { font-size: 26px; line-height: 1.1; }
-.modo-btn b { font-size: 16px; }
-.modo-btn small { font-size: 12px; color: var(--muted); }
-.modo-btn:hover { border-color: var(--blue); background: var(--blue-light); }
-.modo-btn.sel { border-color: var(--lime); background: var(--blue-light); box-shadow: 0 0 0 2px var(--blue-mid); }
-@media (max-width: 480px) { .modo-wrap { flex-direction: column; } }
-.solo-reg { display: none; }
-body.modo-reg .solo-reg { display: block; }
-body.modo-reg li.solo-reg { display: list-item; }
-
-/* ── EVIDENCIAS DE PRODUCTIVIDAD (varias fotos) ── */
-.prod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-.prod-item { position: relative; aspect-ratio: 1/1; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); background: #fff; }
-.prod-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.prod-x {
-  position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none;
-  border-radius: 50%; width: 22px; height: 22px; font-size: 13px; line-height: 22px; text-align: center; cursor: pointer; padding: 0;
-}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bk:#111;--lm:#93d502;--ld:#4d6b00;--ls:#f1f7de;--bg:#f1f2ee;--ln:#d9dccf;--tx:#151515;--mu:#5a5e52;--cd:#fff}
+[data-theme=dark]{--bg:#0d0e0b;--ln:#2c2f25;--tx:#ececE4;--mu:#a3a899;--cd:#181a14;--ls:#23290f}
+body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);padding:1rem;font-size:14px}
+.w{max-width:1500px;margin:0 auto}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:linear-gradient(100deg,#111,#4d6b00);border-bottom:4px solid var(--lm);color:#fff;padding:1rem 1.5rem;border-radius:12px 12px 0 0}
+.hd h1{font-size:1.2rem;letter-spacing:.08em;text-transform:uppercase}.hd p{font-size:.72rem;opacity:.8;letter-spacing:.1em;text-transform:uppercase}
+button,select,input{font:inherit;color:var(--tx)}
+button{cursor:pointer;border:0;border-radius:8px;padding:.5rem .9rem;font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(90deg,#111,#4d6b00);color:#fff;border-bottom:3px solid var(--lm)}
+button.g{background:var(--cd);color:var(--tx);border:1px solid var(--ln)}button:disabled{opacity:.55;cursor:not-allowed}
+input,select{background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:.45rem .6rem}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:1rem;margin-top:1rem}
+.card h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem;border-left:4px solid var(--lm);padding-left:.6rem}
+.card h4 small,.mu{color:var(--mu);font-weight:400}
+.fl{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}.fl label{display:flex;flex-direction:column;font-size:.65rem;font-weight:700;color:var(--mu);text-transform:uppercase;gap:.2rem}
+.tabs{display:flex;gap:.2rem;overflow-x:auto;border-bottom:2px solid var(--ln);margin-top:1rem}
+.tabs button{background:none;color:var(--mu);border:0;border-bottom:4px solid transparent;border-radius:0;padding:.7rem 1.1rem;white-space:nowrap}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--lm);background:var(--ls)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-top:1rem}
+.kp div{background:var(--cd);border:1px solid var(--ln);border-left:4px solid var(--lm);border-radius:10px;padding:.7rem .9rem}
+.kp b{display:block;font-size:1.5rem}.kp span{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+.cv{height:240px;position:relative}.sc{max-height:330px;overflow:auto}
+.rw{display:grid;grid-template-columns:1fr auto 52px;gap:.1rem .6rem;padding:.35rem 0;border-bottom:1px solid var(--ln);font-size:.8rem}
+.rw em{font-style:normal;color:var(--mu);text-align:right}.rw .bar{grid-column:1/4}
+.bar{height:5px;background:var(--ln);border-radius:3px}.bar i{display:block;height:100%;background:var(--lm);border-radius:3px}
+.tw{overflow:auto;max-height:480px}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+.l{text-align:left}
+th{position:sticky;top:0;background:var(--cd);cursor:pointer;font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+tr.s td{background:var(--ls);font-weight:700}tbody tr:hover td{background:var(--ls)}
+.hm{display:grid;grid-template-columns:38px repeat(24,1fr);gap:2px;font-size:.62rem;text-align:center;overflow:auto;min-width:640px}
+.hm u{text-decoration:none;border-radius:3px;min-height:22px;line-height:22px;background:var(--ln)}.hm s{text-decoration:none;color:var(--mu)}.hm span{text-align:left;color:var(--mu);line-height:22px}
+.al{background:#fef9c3;border:1px solid #fde047;color:#854d0e;border-radius:8px;padding:.6rem .9rem;margin-top:.7rem;font-size:.8rem}
+.ins{background:var(--ls);border-left:4px solid var(--lm);border-radius:8px;padding:.55rem .8rem;margin-top:.5rem;font-size:.82rem}
+.tg{display:inline-block;padding:1px 8px;border-radius:20px;font-size:.68rem;font-weight:700;background:var(--ln);color:var(--mu)}.tg.ok{background:#dcfce7;color:#166534}
+.dg table{width:auto;min-width:320px;margin:6px 0 14px}.dg td{text-align:left;padding:.25rem .8rem .25rem 0}.dg h4{margin-top:.6rem;font-size:.7rem;text-transform:uppercase;color:var(--mu)}.bad{color:#dc2626;font-weight:700}
+.pdf .sc,.pdf .tw{max-height:none!important;overflow:visible!important}
+.pdf .sc .rw:nth-child(n+26),.pdf .tw tbody tr:nth-child(n+26){display:none}
+.pdf th{position:static}.pdf .hm{min-width:0}.pdf [style*="overflow:auto"]{overflow:visible!important}
 </style>
 </head>
 <body>
-<div id="bannerPrueba" style="display:none;position:sticky;top:0;z-index:9999;background:#f59e0b;color:#1f2937;text-align:center;font:700 13px/1.4 system-ui,sans-serif;padding:8px 12px;">
-  🧪 MODO PRUEBA — no se guarda nada en Google Sheets ni en Drive
+<div class="w">
+<div class="hd"><div><h1>Dashboard de Referidos</h1><p id="upd">Beta Last Mile · Referidores · Conversión · Análisis</p></div>
+<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="g" onclick="tema()">🌓 Tema</button><button class="g" onclick="csv()">⬇ CSV</button><button class="g" id="bsrc" onclick="cargar()">🔄 Actualizar</button></div></div>
+<div class="card" id="pan" style="margin-top:0;border-radius:0 0 10px 10px"><span id="msg" class="mu">Conectando con Google Sheets…</span></div>
+<div id="app" hidden>
+<div class="card"><div class="fl">
+ <label>Desde<input type="date" id="fd" onchange="R()"></label><label>Hasta<input type="date" id="fh" onchange="R()"></label>
+ <label>Tipo<select id="ft" onchange="R()"></select></label><label>Estatus<select id="fe" onchange="R()"></select></label>
+ <label>Sucursal<select id="fs" onchange="R()"></select></label><label>Puesto<select id="fu" onchange="R()"></select></label>
+ <label>Pago<select id="fp" onchange="R()"><option value="">Todos</option><option value="SI">Pagados</option><option value="NO">No pagados</option></select></label>
+ <label>Quién refiere<input id="fr" list="lr" placeholder="Escribe o elige…" autocomplete="off" oninput="R()"><datalist id="lr"></datalist></label>
+ <label>Buscar<input id="fb" placeholder="Referido, folio…" oninput="R()"></label>
+ <button class="g" onclick="limpiar()">Limpiar</button><button class="pb" onclick="pdf(false)">📄 PDF · esta vista</button><button class="pb" onclick="pdf(true)">📄 PDF · todo</button></div><div id="al"></div></div>
+<div class="tabs" id="tb"></div>
+<div id="v"></div>
 </div>
-
-<form id="formReferidos" onsubmit="return false;">
-
-  <h2 id="tituloForm">🤝 Referidos y Regularizaciones</h2>
-  <p class="subtitle" id="subtituloForm">Elige qué deseas hacer para continuar</p>
-
-  <!-- ¿QUÉ DESEA HACER? -->
-  <div class="section-divider">¿Qué deseas hacer?</div>
-  <div class="modo-wrap">
-    <button type="button" class="modo-btn" data-modo="referir">
-      <span class="mi">🤝</span><b>Referir</b><small>Registrar a una persona que recomiendo y espero que se incorpore a trabajar en BETA.</small>
-    </button>
-    <button type="button" class="modo-btn" data-modo="regularizar">
-      <span class="mi">📝</span><b>Regularizar</b><small>Registrar a una persona que ya lleva más de 3 días laborando, para iniciar correctamente su proceso de incorporación a BETA.</small>
-    </button>
-  </div>
-
-  <!-- TODO EL FORMULARIO: se muestra al elegir una opción -->
-  <div id="bloqueFormulario" style="display:none;">
-
-  <!-- INSTRUCCIONES -->
-  <div style="margin: 18px 0 6px; background: #f0faff; border: 1.5px solid var(--blue-mid); border-radius: 12px; padding: 16px 18px; font-size: 13px;">
-    <div style="font-weight: 700; color: var(--blue); margin-bottom: 10px; font-size: 14px;">📋 Documentos requeridos</div>
-
-    <div style="font-weight: 700; color: var(--text); margin-bottom: 6px;">✅ Obligatorios</div>
-    <ul style="margin: 0 0 12px 18px; color: var(--text); line-height: 1.8;">
-      <li><strong>INE</strong> (frente y reverso) y vigente</li>
-      <li><strong>Comprobante de domicilio</strong> <span style="color:var(--red);font-weight:600;">— vigencia no mayor a 3 meses</span></li>
-      <li><strong>Estado de cuenta bancario con datos visibles:</strong> nombre del trabajador, número de cuenta, clabe interbancaria y fecha <span style="color:var(--red);font-weight:600;">— vigencia no mayor a 3 meses</span></li>
-      <li class="solo-reg"><strong>Evidencias de productividad</strong> de los últimos 5 días de la persona a regularizar</li>
-    </ul>
-
-    <div style="font-weight: 700; color: var(--text); margin-bottom: 6px;">📎 Opcionales <span style="font-weight:400;color:var(--muted);">(si aplica)</span></div>
-    <ul style="margin: 0 0 0 18px; color: var(--muted); line-height: 1.8;">
-      <li><strong>Licencia de conducir</strong> Vigente</li>
-      <li><strong>Tarjeta de circulación</strong> Vigente</li>
-      <li><strong>Constancia de situación fiscal</strong> <span style="color:var(--red);font-weight:600;">— vigencia no mayor a 3 meses</span></li>
-      <li><strong>NSS</strong> — Documento emitido de la página oficial del IMSS</li>
-    </ul>
-  </div>
-  <div id="cargandoCatalogos">⏳ Cargando catálogos…</div>
-
-  <!-- QUIEN REFIERE -->
-  <div class="section-divider"><span class="m" data-ref="Quien refiere" data-reg="Quien solicita regularización">Quien refiere</span></div>
-  <label>👤 <span class="m" data-ref="Nombre completo de quien refiere" data-reg="Nombre completo de quien solicita regularización">Nombre completo de quien refiere</span> <span class="req">*</span></label>
-  <input type="text" id="nombreRefiere" placeholder="Nombre completo" required>
-
-  <!-- REFERIDO -->
-  <div class="section-divider"><span class="m" data-ref="Datos del referido" data-reg="Datos de la persona a regularizar">Datos del referido</span></div>
-  <label>👤 <span class="m" data-ref="Nombre completo de persona referida" data-reg="Nombre completo de persona a regularizar">Nombre completo de persona referida</span> <span class="req">*</span></label>
-  <input type="text" id="nombreReferido" placeholder="Nombre completo" required>
-
-  <div class="row">
-    <div>
-      <label>📞 <span class="m" data-ref="Teléfono de persona referida 1" data-reg="Teléfono de persona a regularizar 1">Teléfono de persona referida 1</span> <span class="req">*</span></label>
-      <input type="tel" id="telefono1" placeholder="10 dígitos" required pattern="\d{10}" maxlength="10" inputmode="numeric">
-    </div>
-    <div>
-      <label>📞 <span class="m" data-ref="Teléfono de persona referida 2" data-reg="Teléfono de persona a regularizar 2">Teléfono de persona referida 2</span></label>
-      <input type="tel" id="telefono2" placeholder="10 dígitos (opcional)" pattern="\d{10}" maxlength="10" inputmode="numeric">
-    </div>
-  </div>
-
-  <!-- FECHA DE INICIO DE LABORES (solo regularizar) -->
-  <div class="solo-reg">
-    <label for="fechaInicio">📅 Fecha de inicio de labores <span class="req">*</span></label>
-    <input type="date" id="fechaInicio">
-  </div>
-
-  <!-- INE -->
-  <div class="section-divider"><span class="m" data-ref="Identificación de persona referida" data-reg="Identificación de persona a regularizar">Identificación de persona referida</span></div>
-  <div class="ine-section">
-    <div class="ine-section-title">
-      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5c.6-1.6 1.9-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M15 10h4M15 13.5h3"/></svg></span><span class="m" data-ref="INE del referido" data-reg="INE de la persona a regularizar">INE del referido</span> <span class="badge">Requerido</span>
-    </div>
-    <div class="ine-slots">
-      <div class="ine-slot">
-        <label>Frente (lado con foto)</label>
-        <div class="drop-zone" id="dzFrente">
-          <input type="file" id="ineFrente" accept="image/*">
-          <img class="preview-img" id="prevFrente" alt="Vista previa frente INE">
-          <button class="clear-btn" type="button" data-target="ineFrente" data-prev="prevFrente" data-dz="dzFrente" data-st="stFrente">✕</button>
-          <div class="dz-icon">📷</div>
-          <div class="dz-label">Frente del INE</div>
-          <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-        </div>
-        <div class="ine-status warn" id="stFrente">Sin foto</div>
-      </div>
-      <div class="ine-slot">
-        <label>Reverso (lado con código)</label>
-        <div class="drop-zone" id="dzReverso">
-          <input type="file" id="ineReverso" accept="image/*">
-          <img class="preview-img" id="prevReverso" alt="Vista previa reverso INE">
-          <button class="clear-btn" type="button" data-target="ineReverso" data-prev="prevReverso" data-dz="dzReverso" data-st="stReverso">✕</button>
-          <div class="dz-icon">📷</div>
-          <div class="dz-label">Reverso del INE</div>
-          <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-        </div>
-        <div class="ine-status warn" id="stReverso">Sin foto</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- NÚMERO DE CUENTA -->
-  <div class="section-divider"><span class="m" data-ref="Cuenta bancaria de persona referida" data-reg="Cuenta bancaria de persona a regularizar">Cuenta bancaria de persona referida</span></div>
-  <div class="ine-section">
-    <div class="ine-section-title">
-      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span>Cuenta bancaria <span class="badge">Requerido</span>
-    </div>
-    <div class="drop-zone drop-zone-single" id="dzCuenta">
-      <input type="file" id="fotoCuenta" accept="image/*">
-      <img class="preview-img" id="prevCuenta" alt="Vista previa número de cuenta">
-      <button class="clear-btn" type="button" data-target="fotoCuenta" data-prev="prevCuenta" data-dz="dzCuenta" data-st="stCuenta">✕</button>
-      <div class="dz-icon">🏦</div>
-      <div class="dz-label">Cuenta bancaria</div>
-      <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-    </div>
-    <div class="ine-status warn" id="stCuenta">Sin foto</div>
-  </div>
-
-  <!-- DOCUMENTOS ADICIONALES -->
-  <div class="section-divider"><span class="m" data-ref="Documentos adicionales del referido" data-reg="Documentos adicionales de la persona a regularizar">Documentos adicionales del referido</span></div>
-
-  <!-- CONSTANCIA FISCAL (Opcional) -->
-  <div class="ine-section" style="margin-top:14px;">
-    <div class="ine-section-title">
-      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 15.5h6"/></svg></span>Constancia de situación fiscal <span class="badge" style="background:#4b5563;color:#fff;">Opcional</span>
-    </div>
-    <div class="drop-zone drop-zone-single" id="dzFiscal">
-      <input type="file" id="fotoFiscal" accept="image/*">
-      <img class="preview-img" id="prevFiscal" alt="Vista previa constancia fiscal">
-      <button class="clear-btn" type="button" data-target="fotoFiscal" data-prev="prevFiscal" data-dz="dzFiscal" data-st="stFiscal">✕</button>
-      <div class="dz-icon">🧾</div>
-      <div class="dz-label">Constancia fiscal</div>
-      <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-    </div>
-    <div class="ine-status" id="stFiscal" style="color:var(--muted);">Opcional</div>
-  </div>
-
-  <!-- LICENCIA (Si aplica) -->
-  <div class="ine-section" style="margin-top:14px;">
-    <div class="ine-section-title">
-      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5c.6-1.6 1.9-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M15 10h4M15 13.5h3"/></svg></span>Licencia de conducir <span class="badge" style="background:#4b5563;color:#fff;">Si aplica</span>
-    </div>
-    <div class="drop-zone drop-zone-single" id="dzLicencia">
-      <input type="file" id="fotoLicencia" accept="image/*">
-      <img class="preview-img" id="prevLicencia" alt="Vista previa licencia">
-      <button class="clear-btn" type="button" data-target="fotoLicencia" data-prev="prevLicencia" data-dz="dzLicencia" data-st="stLicencia">✕</button>
-      <div class="dz-icon">🚗</div>
-      <div class="dz-label">Licencia de conducir</div>
-      <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-    </div>
-    <div class="ine-status" id="stLicencia" style="color:var(--muted);">Opcional — solo si aplica para puesto "OPERADOR"</div>
-  </div>
-
-  <!-- TARJETA DE CIRCULACIÓN (Si aplica) -->
-  <div class="ine-section" style="margin-top:14px;">
-    <div class="ine-section-title">
-      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.5-5a2 2 0 011.9-1.4h7.2a2 2 0 011.9 1.4L19 16"/><rect x="4" y="16" width="16" height="3.5" rx="1"/><circle cx="8" cy="17.8" r=".6"/><circle cx="16" cy="17.8" r=".6"/></svg></span>Tarjeta de circulación <span class="badge" style="background:#4b5563;color:#fff;">Si aplica</span>
-    </div>
-    <div class="drop-zone drop-zone-single" id="dzCirculacion">
-      <input type="file" id="fotoCirculacion" accept="image/*">
-      <img class="preview-img" id="prevCirculacion" alt="Vista previa tarjeta de circulación">
-      <button class="clear-btn" type="button" data-target="fotoCirculacion" data-prev="prevCirculacion" data-dz="dzCirculacion" data-st="stCirculacion">✕</button>
-      <div class="dz-icon">📋</div>
-      <div class="dz-label">Tarjeta de circulación</div>
-      <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-    </div>
-    <div class="ine-status" id="stCirculacion" style="color:var(--muted);">Opcional — solo si aplica para puesto "OPERADOR"</div>
-  </div>
-
-  <!-- COMPROBANTE DE DOMICILIO (Obligatorio) -->
-  <div class="ine-section" style="margin-top:14px;">
-    <div class="ine-section-title">
-      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></span>Comprobante de domicilio <span class="badge">Requerido</span>
-    </div>
-    <div class="drop-zone drop-zone-single" id="dzComprobante">
-      <input type="file" id="fotoComprobante" accept="image/*">
-      <img class="preview-img" id="prevComprobante" alt="Vista previa comprobante">
-      <button class="clear-btn" type="button" data-target="fotoComprobante" data-prev="prevComprobante" data-dz="dzComprobante" data-st="stComprobante">✕</button>
-      <div class="dz-icon">🏠</div>
-      <div class="dz-label">Comprobante de domicilio</div>
-      <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-    </div>
-    <div class="ine-status warn" id="stComprobante">Sin foto</div>
-  </div>
-
-  <!-- IMSS (Si aplica) -->
-  <div class="ine-section" style="margin-top:14px;">
-    <div class="ine-section-title">
-      <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 9v6M9 12h6"/></svg></span>Numero seguro social <span class="badge" style="background:#4b5563;color:#fff;">Si aplica</span>
-    </div>
-    <div class="drop-zone drop-zone-single" id="dzImss">
-      <input type="file" id="fotoImss" accept="image/*">
-      <img class="preview-img" id="prevImss" alt="Vista previa IMSS">
-      <button class="clear-btn" type="button" data-target="fotoImss" data-prev="prevImss" data-dz="dzImss" data-st="stImss">✕</button>
-      <div class="dz-icon">🏥</div>
-      <div class="dz-label">Documento IMSS</div>
-      <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-    </div>
-    <div class="ine-status" id="stImss" style="color:var(--muted);">Opcional — solo si aplica</div>
-  </div>
-
-  <!-- EVIDENCIAS DE PRODUCTIVIDAD (solo regularizar) -->
-  <div class="solo-reg">
-    <div class="section-divider">Evidencias de productividad (últimos 5 días)</div>
-    <div class="ine-section">
-      <div class="ine-section-title">
-        <span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 5-6"/></svg></span>Evidencias de productividad <span class="badge">Requerido</span>
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Adjunta la evidencia <b>que justifique los días laborados</b> de la persona a regularizar.</div>
-      <div class="drop-zone drop-zone-single" id="dzProd">
-        <input type="file" id="fotoProd" accept="image/*" multiple>
-        <div class="dz-icon">📈</div>
-        <div class="dz-label">Agregar evidencias</div>
-        <div class="dz-hint">Toca para foto o galería · Arrastra aquí</div>
-      </div>
-      <div class="prod-grid" id="prodGrid"></div>
-      <div class="ine-status warn" id="stProd">Sin evidencias</div>
-    </div>
-  </div>
-
-  <!-- VACANTE -->
-  <div class="section-divider">Detalles de la vacante</div>
-
-  <label>💼 <span class="m" data-ref="Puesto ofrecido a persona referida" data-reg="Puesto de persona a regularizar">Puesto ofrecido a persona referida</span> <span class="req">*</span></label>
-  <div class="autocomplete-wrap">
-    <input type="text" id="puesto" placeholder="Escribe o elige un puesto…" autocomplete="off" required>
-    <div class="autocomplete-list" id="listPuesto">
-      <div class="autocomplete-loading">Cargando puestos…</div>
-    </div>
-  </div>
-  <div style="font-size:12px;color:var(--muted);margin-top:4px;">Elige el puesto para ver las vacantes disponibles.</div>
-
-  <div id="filtroCiudadWrap">
-    <div class="row">
-      <div>
-        <label for="filtroEstado">🗺️ Estado de la vacante</label>
-        <select id="filtroEstado"><option value="">— Todos —</option></select>
-      </div>
-      <div>
-        <label for="filtroCiudad">🏙️ Ciudad, Alcaldía y/o Municipio de la vacante</label>
-        <select id="filtroCiudad"><option value="">— Todas —</option></select>
-      </div>
-    </div>
-    <div id="filtroHint">⏳ Cargando estados y ciudades de las vacantes…</div>
-  </div>
-
-  <div id="vacantesBox">
-    <div id="vacantesTitulo"></div>
-    <div id="vacantesAviso"></div>
-    <div id="vacantesLista"></div>
-    <div id="vacantesCartera"></div>
-    <div id="carteraSucursalWrap" style="display:none;">
-      <label for="sucursalCartera">🏬 ¿En qué sucursal deberá ser contemplado? <span class="req">*</span></label>
-      <input type="text" id="sucursalCartera" placeholder="Ej. Bodega Aurrera Taxqueña" autocomplete="off">
-      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Escribe el nombre de la sucursal donde se tomará en cuenta <span class="m" data-ref="al referido" data-reg="a la persona a regularizar">al referido</span>.</div>
-    </div>
-  </div>
-
-  <!-- UBICACIÓN -->
-  <div class="section-divider"><span class="m" data-ref="Ubicación de persona referida" data-reg="Ubicación de persona a regularizar">Ubicación de persona referida</span></div>
-  <div id="ubicHint" style="font-size:12px;color:var(--muted);margin-top:-4px;">Captura el estado y la ciudad del referido.</div>
-  <div class="row">
-    <div>
-      <label>🗺️ Estado</label>
-      <select id="estado">
-        <option value="">— Selecciona —</option>
-        <option>Aguascalientes</option><option>Baja California</option><option>Baja California Sur</option>
-        <option>Campeche</option><option>Chiapas</option><option>Chihuahua</option>
-        <option>Ciudad de México</option><option>Coahuila</option><option>Colima</option>
-        <option>Durango</option><option>Estado de México</option><option>Guanajuato</option>
-        <option>Guerrero</option><option>Hidalgo</option><option>Jalisco</option>
-        <option>Michoacán</option><option>Morelos</option><option>Nayarit</option>
-        <option>Nuevo León</option><option>Oaxaca</option><option>Puebla</option>
-        <option>Querétaro</option><option>Quintana Roo</option><option>San Luis Potosí</option>
-        <option>Sinaloa</option><option>Sonora</option><option>Tabasco</option>
-        <option>Tamaulipas</option><option>Tlaxcala</option><option>Veracruz</option>
-        <option>Yucatán</option><option>Zacatecas</option>
-      </select>
-    </div>
-    <div>
-      <label>🏙️ <span class="m" data-ref="Ciudad / Municipio de persona referida" data-reg="Ciudad / Municipio de persona a regularizar">Ciudad / Municipio de persona referida</span></label>
-      <input type="text" id="ciudadMunicipio" placeholder="Ciudad o municipio">
-    </div>
-  </div>
-
-  <div id="uploadProgress">
-    <div class="prog-label">Subiendo evidencias, espera un momento…</div>
-    <div id="uploadTrack"><div id="uploadBar"></div></div>
-    <div id="uploadPct">0%</div>
-  </div>
-
-  <button id="botonEnviar" type="button">📤 Generar folio y guardar</button>
-  </div><!-- /bloqueFormulario -->
-  <button id="botonConsultar" type="button">🔍 Consultar estatus</button>
-
-  <div id="status"></div>
-
-  <div id="folioBox">
-    <h3>Folio asignado</h3>
-    <div id="folioValue">FOL-0000</div>
-    <div class="folio-actions">
-      <button id="btnCopiarFolio" class="btn-ghost" type="button">📋 Copiar folio</button>
-      <button id="btnAbrirWhatsApp" class="btn-ghost" type="button">💬 Enviar por WhatsApp</button>
-    </div>
-    <div style="margin-top:10px;font-size:12px;color:var(--muted)">
-      Anota este folio para seguimiento — se guardó en la hoja.
-    </div>
-  </div>
-
-</form>
-
-<!-- MODAL: CONSULTA DE ESTATUS -->
-<div id="modalEstatus" role="dialog" aria-modal="true" aria-labelledby="tituloEstatus">
-  <div class="modal-card">
-    <button type="button" class="modal-close" id="btnCerrarEstatus" aria-label="Cerrar">✕</button>
-    <h3 id="tituloEstatus">🔍 Consultar estatus</h3>
-    <p class="modal-sub">Ingresa el folio que te fue asignado</p>
-
-    <input type="text" id="folioConsulta" placeholder="Ej. FOL-0001 o REG-0001" autocomplete="off" autocapitalize="characters">
-    <button type="button" id="btnBuscarEstatus">Consultar</button>
-    <div id="estatusMsg"></div>
-
-    <div id="estatusResultado">
-      <div class="est-head">
-        <div class="est-folio" id="resFolio"></div>
-        <div class="est-badge" id="resEstatus"></div>
-      </div>
-      <div class="est-row"><span>📅 Fecha de ingreso</span><span id="resFecha"></span></div>
-      <div class="est-row"><span id="lblRefiere">👤 Quien refiere</span><span id="resRefiere"></span></div>
-      <div class="est-row"><span id="lblReferido">🙋 Referido</span><span id="resReferido"></span></div>
-      <div class="est-row"><span>🏬 Sucursal</span><span id="resSucursal"></span></div>
-      <div class="est-row"><span>💼 Puesto</span><span id="resPuesto"></span></div>
-    </div>
-  </div>
 </div>
-
 <script>
-// ── URL DE WEB APP ──────────────────────────────────────────────
-const GOOGLE_WEBAPP = "https://script.google.com/macros/s/AKfycbyqdHw9CMduq8-slWzfZJaBtbBA9FmzQ5lVK7e5UUs1ZZHA6FP8l_sSi2j6wkV9RAiV/exec";
-
-// MODO PRUEBA: abrir el formulario con ?prueba=1 al final de la liga.
-// Las vacantes y puestos se consultan normal (solo lectura), pero al enviar NO se hace el POST a Sheets/Drive.
-const MODO_PRUEBA = /[?&](prueba|test)=(1|true|si|sí)(&|#|$)/i.test(location.search);
-if (MODO_PRUEBA) {
-  document.getElementById('bannerPrueba').style.display = 'block';
-  document.title = '🧪 PRUEBA — ' + document.title;
-}
-// ───────────────────────────────────────────────────────────────
-
-/* ══════════════════════════════════════════════
-   MODO: REFERIR / REGULARIZAR
-   ══════════════════════════════════════════════ */
-let modo = '';   // '' (sin elegir) | 'referir' | 'regularizar'
-const T = (ref, reg) => (modo === 'regularizar' ? reg : ref);
-
-function aplicarModo(nuevo) {
-  modo = nuevo;
-  const reg = modo === 'regularizar';
-  document.body.classList.toggle('modo-reg', reg);
-  document.querySelectorAll('.modo-btn').forEach(b => b.classList.toggle('sel', b.dataset.modo === modo));
-  document.querySelectorAll('.m').forEach(el => { el.textContent = reg ? el.dataset.reg : el.dataset.ref; });
-  document.getElementById('tituloForm').textContent = reg ? '📝 Formulario de Regularización' : '🤝 Formulario de Referidos';
-  document.getElementById('subtituloForm').textContent = reg
-    ? 'Completa los datos y adjunta los documentos y evidencias solicitados de la persona a regularizar'
-    : 'Completa los datos y adjunta los documentos solicitados del referido';
-  document.getElementById('bloqueFormulario').style.display = 'block';
-  if (typeof modoUbicacion === 'function') modoUbicacion(!seleccion ? 'espera' : (seleccion.tipo === 'cartera' ? 'manual' : 'normal'));
-  if (typeof pintarVacantes === 'function' && vacantesListas) pintarVacantes();
-}
-document.querySelectorAll('.modo-btn').forEach(b => b.addEventListener('click', () => aplicarModo(b.dataset.modo)));
-
-/* ══════════════════════════════════════════════
-   AUTOCOMPLETADO GENÉRICO
-   ══════════════════════════════════════════════ */
-function crearAutocompletado(inputId, listId, datos, onSelect) {
-  const input   = document.getElementById(inputId);
-  const lista   = document.getElementById(listId);
-  let idxActivo = -1;
-
-  function resaltar(texto, query) {
-    if (!query) return texto;
-    const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-    return texto.replace(re, '<em>$1</em>');
-  }
-
-  function mostrar(query) {
-    const q         = query.trim().toLowerCase();
-    const base      = typeof datos === 'function' ? datos() : datos;
-    const filtrados = q ? base.filter(d => d.toLowerCase().includes(q)) : base;
-    lista.innerHTML = '';
-    idxActivo = -1;
-    if (filtrados.length === 0) {
-      lista.innerHTML = '<div class="autocomplete-empty">Sin resultados</div>';
-    } else {
-      filtrados.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'autocomplete-item';
-        div.innerHTML = resaltar(item, query.trim());
-        div.addEventListener('mousedown', e => { e.preventDefault(); elegir(item); });
-        lista.appendChild(div);
-      });
-    }
-    lista.classList.add('open');
-  }
-
-  function cerrar() { lista.classList.remove('open'); idxActivo = -1; }
-  function elegir(item) { input.value = item; cerrar(); if (onSelect) onSelect(item); }
-
-  input.addEventListener('focus', () => mostrar(input.value));
-  input.addEventListener('input', () => mostrar(input.value));
-  input.addEventListener('blur',  () => setTimeout(cerrar, 150));
-  input.addEventListener('keydown', e => {
-    const items = lista.querySelectorAll('.autocomplete-item');
-    if (e.key === 'ArrowDown') { e.preventDefault(); idxActivo = Math.min(idxActivo+1, items.length-1); items.forEach((el,i)=>el.classList.toggle('active',i===idxActivo)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); idxActivo = Math.max(idxActivo-1, 0); items.forEach((el,i)=>el.classList.toggle('active',i===idxActivo)); }
-    else if (e.key === 'Enter' && idxActivo >= 0) { e.preventDefault(); elegir(items[idxActivo].textContent); }
-    else if (e.key === 'Escape') cerrar();
-  });
-  document.addEventListener('click', e => { if (!input.contains(e.target) && !lista.contains(e.target)) cerrar(); });
-}
-
-/* ══════════════════════════════════════════════
-   CARGAR CATÁLOGOS CON JSONP (sin CORS)
-   ══════════════════════════════════════════════ */
-function cargarCatalogos() { cargarPuestos(); }
-
-const limpiarPuesto = x => String(x).replace(/^[\s\-–—•]+/, '').trim();
-
-// La lista de puestos sale SOLO de la hoja de vacantes (columna "Vacante"). Si no carga, se avisa el motivo y se puede escribir el puesto.
-async function cargarPuestos() {
-  const cargando = document.getElementById('cargandoCatalogos');
-  let lista = [], motivo = '';
-  try {
-    const d = await jsonpGet('action=puestos_vacantes', 'jsonpPuestos_',
-                             'Tiempo de espera agotado al cargar los puestos.', 'No se pudo conectar para cargar los puestos.');
-    if (d.status === 'success' && d.origen === 'vacantes' && Array.isArray(d.puestos)) lista = d.puestos;
-    else motivo = d.mensaje || 'El servidor no devolvió la lista desde la hoja de vacantes (¿falta publicar la nueva versión del script?).';
-  } catch (err) { motivo = err.message; }
-
-  catalogoPuestos = [...new Set(lista.map(limpiarPuesto).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  document.getElementById('listPuesto').innerHTML = '';
-  if (catalogoPuestos.length) {
-    cargando.style.display = 'none';
-    crearAutocompletado('puesto', 'listPuesto', puestosFiltrados, elegirPuesto);
-    cargarIndiceVacantes();
-  } else {
-    cargando.textContent = '⚠️ No se pudo cargar la lista de puestos desde la hoja de vacantes' + (motivo ? ': ' + motivo : '.') + ' Puedes escribir el puesto.';
-    cargando.style.display = 'block';
-  }
-}
-cargarCatalogos();
-
-/* ══════════════════════════════════════════════
-   DROP ZONES
-   ══════════════════════════════════════════════ */
-const estadoInicial = {};   // texto original de cada estado (Requerido / Opcional)
-function setupDropZone(inputId, previewId, dzId, statusId) {
-  const stIni = document.getElementById(statusId);
-  estadoInicial[statusId] = { texto: stIni.textContent, clase: stIni.className };
-  const input = document.getElementById(inputId);
-  const prev  = document.getElementById(previewId);
-  const dz    = document.getElementById(dzId);
-  const st    = document.getElementById(statusId);
-
-  function loadFile(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      prev.src = e.target.result;
-      dz.classList.add('has-file');
-      st.textContent = '✅ Foto cargada';
-      st.className = 'ine-status ok';
-    };
-    reader.readAsDataURL(file);
-  }
-
-  input.addEventListener('change', () => loadFile(input.files[0]));
-  dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('dragover'); });
-  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-  dz.addEventListener('drop', e => {
-    e.preventDefault(); dz.classList.remove('dragover');
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('image/')) { input.files = e.dataTransfer.files; loadFile(file); }
-  });
-}
-
-setupDropZone('ineFrente',       'prevFrente',       'dzFrente',       'stFrente');
-setupDropZone('ineReverso',      'prevReverso',      'dzReverso',      'stReverso');
-setupDropZone('fotoCuenta',      'prevCuenta',       'dzCuenta',       'stCuenta');
-setupDropZone('fotoFiscal',      'prevFiscal',       'dzFiscal',       'stFiscal');
-setupDropZone('fotoLicencia',    'prevLicencia',     'dzLicencia',     'stLicencia');
-setupDropZone('fotoCirculacion', 'prevCirculacion',  'dzCirculacion',  'stCirculacion');
-setupDropZone('fotoComprobante', 'prevComprobante',  'dzComprobante',  'stComprobante');
-setupDropZone('fotoImss',        'prevImss',         'dzImss',         'stImss');
-
-document.querySelectorAll('.clear-btn').forEach(btn => {
-  btn.addEventListener('click', e => {
-    e.stopPropagation();
-    const input = document.getElementById(btn.dataset.target);
-    const prev  = document.getElementById(btn.dataset.prev);
-    const dz    = document.getElementById(btn.dataset.dz);
-    const st    = document.getElementById(btn.dataset.st);
-    input.value = ''; prev.src = ''; dz.classList.remove('has-file');
-    st.textContent = estadoInicial[btn.dataset.st].texto; st.className = estadoInicial[btn.dataset.st].clase;
-  });
-});
-
-/* ══════════════════════════════════════════════
-   EVIDENCIAS DE PRODUCTIVIDAD (varias fotos, solo regularizar)
-   ══════════════════════════════════════════════ */
-const MAX_PROD = 5;
-let evidenciasProd = [];
-
-function pintarProd() {
-  const grid = document.getElementById('prodGrid');
-  const st   = document.getElementById('stProd');
-  grid.textContent = '';
-  evidenciasProd.forEach((f, i) => {
-    const w  = document.createElement('div');
-    w.className = 'prod-item';
-    const im = document.createElement('img');
-    const u  = URL.createObjectURL(f);
-    im.onload = () => URL.revokeObjectURL(u);
-    im.src = u; im.alt = 'Evidencia ' + (i + 1);
-    const x  = document.createElement('button');
-    x.type = 'button'; x.className = 'prod-x'; x.textContent = '✕';
-    x.addEventListener('click', () => { evidenciasProd.splice(i, 1); pintarProd(); });
-    w.appendChild(im); w.appendChild(x); grid.appendChild(w);
-  });
-  const n = evidenciasProd.length;
-  st.textContent = n ? '✅ ' + n + ' de ' + MAX_PROD + ' evidencia(s) cargada(s)' : 'Sin evidencias';
-  st.className = 'ine-status ' + (n ? 'ok' : 'warn');
-}
-
-function agregarProd(files) {
-  const imgs   = Array.from(files || []).filter(f => f.type.startsWith('image/'));
-  const libres = MAX_PROD - evidenciasProd.length;
-  evidenciasProd.push(...imgs.slice(0, Math.max(libres, 0)));
-  pintarProd();
-  if (imgs.length > libres) {
-    const st = document.getElementById('stProd');
-    st.textContent = '⚠️ Máximo ' + MAX_PROD + ' evidencias; se agregaron solo las primeras.';
-    st.className = 'ine-status err';
-  }
-}
-
-(function () {
-  const inp = document.getElementById('fotoProd');
-  const dz  = document.getElementById('dzProd');
-  inp.addEventListener('change', () => { agregarProd(inp.files); inp.value = ''; });
-  dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('dragover'); });
-  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); agregarProd(e.dataTransfer.files); });
-})();
-
-/* ══════════════════════════════════════════════
-   HELPERS
-   ══════════════════════════════════════════════ */
-function vCampo(id) { return document.getElementById(id).value.trim(); }
-
-// ✅ Compresión adaptativa: el menor peso posible manteniendo el texto legible
-// (INE, cuenta, comprobantes). Prueba calidades JPEG de mayor a menor y, si aún
-// pesa de más, reduce dimensiones poco a poco hasta un mínimo legible.
-const IMG_MAX_PX      = 1200;        // lado máximo inicial (px)
-const IMG_MIN_PX      = 1000;        // nunca bajar de este lado mayor (legibilidad)
-const IMG_TARGET_KB   = 150;         // peso objetivo por imagen
-const IMG_Q_START     = 0.72;        // calidad JPEG inicial
-const IMG_Q_MIN       = 0.50;        // calidad JPEG mínima
-
-function toBase64(file) {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo leer una de las imágenes.')); };
-    img.onload = function () {
-      URL.revokeObjectURL(url);
-      const W0 = img.naturalWidth, H0 = img.naturalHeight;
-      const targetBytes = IMG_TARGET_KB * 1024;
-      let scale = Math.min(1, IMG_MAX_PX / Math.max(W0, H0));
-
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      let dataUrl = '';
-
-      while (true) {
-        const w = Math.max(1, Math.round(W0 * scale));
-        const h = Math.max(1, Math.round(H0 * scale));
-        canvas.width = w; canvas.height = h;
-        ctx.fillStyle = '#fff';               // evita fondo negro en PNG con transparencia
-        ctx.fillRect(0, 0, w, h);
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, 0, 0, w, h);
-
-        for (let q = IMG_Q_START; q >= IMG_Q_MIN - 0.001; q -= 0.05) {
-          dataUrl = canvas.toDataURL('image/jpeg', q);
-          if (dataUrl.length * 0.75 <= targetBytes) return res(dataUrl);
-        }
-
-        // Aún pesa de más: reducir dimensiones, sin bajar del mínimo legible
-        if (Math.max(w, h) * 0.85 < IMG_MIN_PX) return res(dataUrl);
-        scale *= 0.85;
-      }
-    };
-    img.src = url;
-  });
-}
-
-function fechaHoy() {
-  const hoy = new Date();
-  return hoy.toLocaleDateString('es-MX', { year:'numeric', month:'2-digit', day:'2-digit' });
-}
-
-function bloqueVacante(d) {
-  // Solo el folio de la vacante (o CARTERA si no hay vacante que coincida)
-  return '   Folio de Vacante:  ' + (d.folio_vacante || 'N/A') +
-         (d.folio_vacante === 'CARTERA' ? '\n   Sucursal (cartera): ' + (d.sucursal || 'N/A') : '');
-}
-
-function construirResumen(d) {
-  const linea = '═══════════════════════════════════';
-  return (
-`🤝 ${T('NUEVO REFERIDO', 'NUEVA REGULARIZACIÓN')} — JOINS US
-${linea}
-🧾 Folio:       ${d.folio}
-📅 Fecha:       ${fechaHoy()}
-${linea}
-👤 ${T('QUIEN REFIERE', 'QUIEN SOLICITA REGULARIZACIÓN')}
-   Nombre:      ${d.nombre_refiere}
-
-👤 ${T('REFERIDO', 'PERSONA A REGULARIZAR')}
-   Nombre:      ${d.nombre_referido}
-   📞 Tel 1:    ${d.telefono1}${d.telefono2 ? '\n   📞 Tel 2:    ' + d.telefono2 : ''}${d.fecha_inicio_labores ? '\n   📅 Inicio labores: ' + d.fecha_inicio_labores.split('-').reverse().join('/') : ''}
-
-📍 UBICACIÓN ${T('DEL REFERIDO', 'DE LA PERSONA A REGULARIZAR')}
-   Estado:      ${d.estado || 'N/A'}
-   Ciudad:      ${d.ciudad_municipio || 'N/A'}
-
-💼 VACANTE OFRECIDA
-   Puesto:      ${d.puesto}
-${bloqueVacante(d)}
-${linea}
-📸 Documentos: INE frente, INE reverso, Número de cuenta, Comprobante de domicilio${modo === 'regularizar' ? ', Evidencias de productividad (' + evidenciasProd.length + ')' : ''} (+ opcionales si adjuntados)
-✅ Registrado en Google Sheets`
-  );
-}
-
-/* ══════════════════════════════════════════════
-   ENVÍO
-   ══════════════════════════════════════════════ */
-const btnEnviar  = document.getElementById('botonEnviar');
-const statusEl   = document.getElementById('status');
-const folioBox   = document.getElementById('folioBox');
-const folioValue = document.getElementById('folioValue');
-
-btnEnviar.onclick = async function () {
-  const frenteFile       = document.getElementById('ineFrente').files[0];
-  const reversoFile      = document.getElementById('ineReverso').files[0];
-  const cuentaFile       = document.getElementById('fotoCuenta').files[0];
-  const fiscalFile       = document.getElementById('fotoFiscal').files[0];
-  const licenciaFile     = document.getElementById('fotoLicencia').files[0];
-  const circulacionFile  = document.getElementById('fotoCirculacion').files[0];
-  const comprobanteFile  = document.getElementById('fotoComprobante').files[0];
-  const imssFile         = document.getElementById('fotoImss').files[0];
-
-  // Validaciones
-  if (!modo) { statusEl.className='err'; statusEl.textContent='❌ Elige si deseas referir o regularizar.'; return; }
-  if (!vCampo('nombreRefiere'))  { statusEl.className='err'; statusEl.textContent='❌ Falta el nombre de quien ' + T('refiere', 'solicita regularización') + '.'; return; }
-  if (!vCampo('nombreReferido')) { statusEl.className='err'; statusEl.textContent='❌ Falta el nombre ' + T('del referido', 'de la persona a regularizar') + '.'; return; }
-  if (!vCampo('telefono1'))      { statusEl.className='err'; statusEl.textContent='❌ Falta el Teléfono 1 ' + T('del referido', 'de la persona a regularizar') + '.'; return; }
-  if (!/^\d{10}$/.test(vCampo('telefono1'))) { statusEl.className='err'; statusEl.textContent='❌ Teléfono 1 debe tener exactamente 10 dígitos.'; return; }
-  if (vCampo('telefono2') && !/^\d{10}$/.test(vCampo('telefono2'))) { statusEl.className='err'; statusEl.textContent='❌ Teléfono 2 debe tener exactamente 10 dígitos.'; return; }
-  if (modo === 'regularizar' && !vCampo('fechaInicio')) {
-    statusEl.className='err'; statusEl.textContent='❌ Falta la fecha de inicio de labores.';
-    document.getElementById('fechaInicio').focus(); return;
-  }
-  if (!frenteFile) {
-    document.getElementById('stFrente').textContent='⚠️ Requerido'; document.getElementById('stFrente').className='ine-status err';
-    statusEl.className='err'; statusEl.textContent='❌ Falta el frente del INE.'; return;
-  }
-  if (!reversoFile) {
-    document.getElementById('stReverso').textContent='⚠️ Requerido'; document.getElementById('stReverso').className='ine-status err';
-    statusEl.className='err'; statusEl.textContent='❌ Falta el reverso del INE.'; return;
-  }
-  if (!cuentaFile) {
-    document.getElementById('stCuenta').textContent='⚠️ Requerido'; document.getElementById('stCuenta').className='ine-status err';
-    statusEl.className='err'; statusEl.textContent='❌ Falta la foto del número de cuenta.'; return;
-  }
-  if (!comprobanteFile) {
-    document.getElementById('stComprobante').textContent='⚠️ Requerido'; document.getElementById('stComprobante').className='ine-status err';
-    statusEl.className='err'; statusEl.textContent='❌ Falta el comprobante de domicilio.'; return;
-  }
-  if (modo === 'regularizar' && !evidenciasProd.length) {
-    document.getElementById('stProd').textContent='⚠️ Requerido'; document.getElementById('stProd').className='ine-status err';
-    statusEl.className='err'; statusEl.textContent='❌ Faltan las evidencias de productividad de los últimos 5 días.'; return;
-  }
-  if (!vCampo('puesto'))   { statusEl.className='err'; statusEl.textContent='❌ Falta el puesto ' + T('ofrecido', 'de la persona a regularizar') + '.'; return; }
-  if (!puestoActual || vCampo('puesto') !== puestoActual) {
-    statusEl.className='err'; statusEl.textContent='❌ Escribe o elige el puesto para ver las vacantes disponibles.';
-    document.getElementById('puesto').focus(); return;
-  }
-  if (!vacantesListas) {
-    statusEl.className='info'; statusEl.textContent='⏳ Espera a que terminen de cargar las vacantes del puesto.'; return;
-  }
-  if (!seleccion) {
-    statusEl.className='err';
-    statusEl.textContent='❌ Toca la ficha de la vacante que corresponde ' + T('al referido', 'a la persona a regularizar') + ', o elige "Ninguna coincide" para registrarlo en cartera.';
-    vacantesBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
-  let esCartera = seleccion.tipo === 'cartera';
-  if (esCartera && !vCampo('estado'))          { statusEl.className='err'; statusEl.textContent='❌ Selecciona el estado ' + T('del referido', 'de la persona a regularizar') + '.'; selEstado.focus(); return; }
-  if (esCartera && !vCampo('sucursalCartera')) {
-    statusEl.className='err'; statusEl.textContent='❌ Escribe en qué sucursal deberá ser contemplado ' + T('el referido', 'la persona a regularizar') + '.';
-    document.getElementById('sucursalCartera').focus(); return;
-  }
-  if (esCartera && !vCampo('ciudadMunicipio')) { statusEl.className='err'; statusEl.textContent='❌ Escribe la ciudad o municipio ' + T('del referido', 'de la persona a regularizar') + '.'; inpCiudad.focus(); return; }
-
-  btnEnviar.disabled = true;
-  let vac;
-  if (esCartera) {
-    vac = { ok: true, folio: 'CARTERA', estatus: 'CARTERA' };
-  } else {
-    // Revalida el folio elegido contra el Sheets de vacantes (pudo cubrirse o pausarse mientras llenaba el formulario)
-    statusEl.className = 'info';
-    statusEl.textContent = 'Verificando vacante…';
-    vacanteCache = null;
-    vac = null;
-    for (const f of (seleccion.folios || [seleccion.folio])) {   // si uno ya se cubrió, prueba el siguiente de la misma ficha
-      const r = await verificarVacante(f);
-      if (r.ok || r.definitivo === false) { vac = r; break; }
-      vac = r;
-    }
-    if (!vac.ok && vac.definitivo === false) {   // sin conexión: no se puede confirmar, que reintente
-      statusEl.className = 'err';
-      statusEl.textContent = '❌ ' + vac.mensaje;
-      btnEnviar.disabled = false;
-      return;
-    }
-    if (!vac.ok) {
-      // La vacante se cubrió o pausó mientras llenaba el formulario: no se bloquea, pasa a cartera
-      esCartera = true;
-      vac = { ok: true, folio: 'CARTERA', estatus: 'CARTERA' };
-      statusEl.className = 'info';
-      statusEl.textContent = 'ℹ️ Esa vacante ya no está disponible; ' + T('el referido', 'la persona a regularizar') + ' se registrará en cartera.';
-    }
-  }
-
-  btnEnviar.disabled = true;
-  statusEl.className = 'info';
-  statusEl.textContent = 'Preparando imágenes…';
-
-  // Obligatorios siempre
-  const archivos  = [frenteFile, reversoFile, cuentaFile, comprobanteFile];
-  const etiquetas = ['INE_frente', 'INE_reverso', 'Numero_cuenta', 'Comprobante_domicilio'];
-  // Opcionales — solo si el usuario los adjuntó
-  if (fiscalFile)      { archivos.push(fiscalFile);      etiquetas.push('Constancia_fiscal'); }
-  if (licenciaFile)    { archivos.push(licenciaFile);    etiquetas.push('Licencia_conducir'); }
-  if (circulacionFile) { archivos.push(circulacionFile); etiquetas.push('Tarjeta_circulacion'); }
-  if (imssFile)        { archivos.push(imssFile);        etiquetas.push('IMSS'); }
-  // Evidencias de productividad — solo al regularizar
-  if (modo === 'regularizar') {
-    evidenciasProd.forEach((f, i) => { archivos.push(f); etiquetas.push('Evidencia_productividad_' + (i + 1)); });
-  }
-
-  const prog = document.getElementById('uploadProgress');
-  const bar  = document.getElementById('uploadBar');
-  const pct  = document.getElementById('uploadPct');
-  prog.style.display = 'block';
-
-  const evidencias = [];
-  try {
-  for (let i = 0; i < archivos.length; i++) {
-    const b64 = await toBase64(archivos[i]);
-    evidencias.push({ data: b64.split(',')[1], tipo: 'image/jpeg', etiqueta: etiquetas[i] });
-    const p = Math.round(((i+1) / archivos.length) * 100);
-    bar.style.width = p + '%';
-    pct.textContent = p + '%';
-  }
-
-  statusEl.textContent = 'Guardando información…';
-
-    const datos = {
-      tipo_solicitud:       modo === 'regularizar' ? 'REGULARIZACION' : 'REFERIDO',
-      fecha_inicio_labores: modo === 'regularizar' ? vCampo('fechaInicio') : '',
-      nombre_refiere:   vCampo('nombreRefiere'),
-      nombre_referido:  vCampo('nombreReferido'),
-      telefono1:        vCampo('telefono1'),
-      telefono2:        vCampo('telefono2'),
-      estado:           vCampo('estado'),
-      ciudad_municipio: vCampo('ciudadMunicipio'),
-      folio_vacante:    esCartera ? 'CARTERA' : (vac.folio || seleccion.folio),
-      // En cartera, la sucursal es la que escribió el usuario (si la vacante se cubrió justo al enviar, se usa la de esa vacante)
-      sucursal:         esCartera ? (vCampo('sucursalCartera') || seleccion.sucursal || 'CARTERA') : (seleccion.sucursal || vac.sucursal || ''),
-      puesto:           vCampo('puesto'),
-      tipo_registro:    esCartera ? 'CARTERA' : 'VACANTE',
-      estado_vacante:   esCartera ? '' : seleccion.estado,
-      ciudad_vacante:   esCartera ? '' : seleccion.ciudad,
-      formato_vacante:  esCartera ? '' : (seleccion.formato || ''),
-      evidencias:       evidencias
-    };
-
-    let j;
-    if (MODO_PRUEBA) {
-      // Simula la respuesta del servidor sin escribir en Sheets ni subir fotos a Drive
-      console.log('🧪 MODO PRUEBA — datos que se habrían enviado:', { ...datos, evidencias: datos.evidencias.map(e => e.etiqueta) });
-      await new Promise(r => setTimeout(r, 600));
-      j = { status: 'success', folio: 'PRUEBA-0000' };
-    } else {
-      const r = await fetch(GOOGLE_WEBAPP, {
-        method: 'POST',
-        redirect: 'follow',
-        body: JSON.stringify(datos)
-      });
-
-      // ✅ FIX: Leer como texto primero por si Google devuelve HTML en error
-      const texto = await r.text();
-      try {
-        j = JSON.parse(texto);
-      } catch(_) {
-        throw new Error('Respuesta inesperada del servidor: ' + texto.substring(0, 200));
-      }
-    }
-
-    if (j.status !== 'success') throw new Error(j.mensaje || 'Error del servidor');
-
-    // ✅ FIX: El Apps Script ya devuelve el folio formateado (FOL-XXXX)
-    const folioFmt = j.folio;
-    folioValue.textContent = folioFmt;
-    folioBox.style.display = 'block';
-
-    const resumen = construirResumen({ ...datos, folio: folioFmt, estatus_vacante: vac.estatus });
-
-    document.getElementById('btnCopiarFolio').onclick = () => {
-      navigator.clipboard.writeText(folioFmt).then(() => alert('✅ Folio copiado al portapapeles'));
-    };
-    document.getElementById('btnAbrirWhatsApp').onclick = () => {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(resumen)}`, '_blank');
-    };
-
-    if (!MODO_PRUEBA) window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(resumen)}`, '_blank');
-
-    statusEl.className   = 'ok';
-    statusEl.textContent = MODO_PRUEBA ? '🧪 Prueba exitosa — no se guardó nada en Sheets' : '✅ Guardado correctamente';
-
-  } catch (err) {
-    console.error(err);
-    statusEl.className   = 'err';
-    // ✅ FIX: Mostrar el error real en lugar de mensaje genérico
-    statusEl.textContent = '❌ Error: ' + err.message;
-    prog.style.display   = 'none';
-    btnEnviar.disabled   = false;
-  }
-};
-
-/* ══════════════════════════════════════════════
-   PUESTO → FICHAS DE VACANTES DISPONIBLES
-   ══════════════════════════════════════════════ */
-// Respaldo local: el servidor (VAC_ESTATUS_BLOQUEADOS en ConsultaVacante.gs) es quien decide qué estatus se bloquean.
-const ESTATUS_VACANTE_BLOQUEADOS = ['CUBIERTA', 'PAUSADA', 'PAUSADO', 'PAUSADO JOIN US', 'CANCELADA', 'PAUSADO COMERCIAL'];
-const MSG_RH = 'El referido no puede ser considerado para ingreso en este momento; puede registrarse como Cartera.' + '\n' +
-               'Para cualquier aclaración o seguimiento, comunícate con el área de Recursos Humanos.';
-const claveEstatus = x => String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
-const normTxt      = x => String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-
-const inputPuesto    = document.getElementById('puesto');
-const vacantesBox    = document.getElementById('vacantesBox');
-const vacantesTitulo = document.getElementById('vacantesTitulo');
-const vacantesAviso  = document.getElementById('vacantesAviso');
-const vacantesLista  = document.getElementById('vacantesLista');
-const vacantesCartera = document.getElementById('vacantesCartera');
-const filtroCiudad     = document.getElementById('filtroCiudad');
-const filtroEstado     = document.getElementById('filtroEstado');
-const filtroHint       = document.getElementById('filtroHint');
-
-let indiceListo = false;   // true cuando ya se conoce qué puestos tienen vacantes vigentes
-let indiceVac = {};   // puesto -> vacantes abiertas (para filtrar la lista de puestos por estado/ciudad)
-
-const mapVac = v => {
-  const est  = String(v.estatus || '').trim();
-  const bloq = (typeof v.bloqueada === 'boolean') ? v.bloqueada : ESTATUS_VACANTE_BLOQUEADOS.map(claveEstatus).includes(claveEstatus(est));
-  return { folio: String(v.folio || '').trim().toUpperCase(), estado: String(v.estado || '').trim(), ciudad: String(v.ciudad || '').trim(),
-           sucursal: String(v.sucursal || '').trim(), formato: String(v.formato || '').trim(), estatus: est, bloqueada: bloq };
-};
-
-function coincideFiltro(v) {
-  const qE = normTxt(filtroEstado.value), qC = normTxt(filtroCiudad.value);
-  return (!qE || normTxt(v.estado) === qE) && (!qC || normTxt(v.ciudad) === qC);
-}
-
-// Lista de puestos que alimenta el autocompletado: solo puestos con al menos una vacante vigente
-// (abierta, no cubierta/pausada/cancelada) y, si hay estado/ciudad, que la tengan ahí.
-function puestosFiltrados() {
-  if (!indiceListo) return catalogoPuestos;   // el índice aún no carga (o falló): no se limita
-  return catalogoPuestos.filter(p => (indiceVac[p] || []).some(coincideFiltro));
-}
-
-function llenarCiudadesFiltro() {
-  const qEst = normTxt(filtroEstado.value);
-  const todas = Object.values(indiceVac).flat().concat(vacantesPuesto);
-  const actual = filtroCiudad.value;
-  filtroCiudad.length = 1;   // conserva solo "— Todas —"
-  [...new Set(todas.filter(v => !qEst || normTxt(v.estado) === qEst).map(v => v.ciudad).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, 'es'))
-    .forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; filtroCiudad.appendChild(o); });
-  filtroCiudad.value = actual;   // si ya no existe en la lista, vuelve a "— Todas —"
-}
-
-function llenarEstadosFiltro() {
-  const actual = filtroEstado.value;
-  const todas  = Object.values(indiceVac).flat().concat(vacantesPuesto);
-  filtroEstado.length = 1;
-  [...new Set(todas.map(v => v.estado).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, 'es'))
-    .forEach(e => { const o = document.createElement('option'); o.value = e; o.textContent = e; filtroEstado.appendChild(o); });
-  filtroEstado.value = actual;
-  llenarCiudadesFiltro();
-}
-
-// Consulta en segundo plano las vacantes de cada puesto (4 a la vez) para poder filtrar la lista de puestos
-async function cargarIndiceVacantes() {
-  // 1) Vía rápida: una sola consulta con todas las vacantes (requiere Code.gs v7 publicado)
-  try {
-    const d = await jsonpGet('action=vacantes_todas', 'jsonpVacTodas_',
-                             'Tiempo de espera agotado al cargar las vacantes.', 'No se pudo conectar para cargar las vacantes.', 60000);
-    if (d.status === 'success' && Array.isArray(d.vacantes)) {
-      d.vacantes.forEach(v => {
-        const p = limpiarPuesto(v.puesto);
-        if (!p) return;
-        const m = mapVac(v);
-        if (m.folio && !m.bloqueada) (indiceVac[p] = indiceVac[p] || []).push(m);
-      });
-      indiceListo = true;
-      llenarEstadosFiltro();
-      filtroHint.textContent = 'Filtra por estado y/o ciudad para reducir la lista de puestos.';
-      return;
-    }
-  } catch (_) { /* sin la acción nueva o sin conexión: se usa la vía lenta */ }
-
-  // 2) Respaldo: consulta puesto por puesto (4 a la vez)
-  const pend = [...catalogoPuestos], total = pend.length;
-  let hechos = 0;
-  const worker = async () => {
-    while (pend.length) {
-      const p = pend.shift();
-      try {
-        const d = await pedirVacantesPuesto(p);
-        if (d.status === 'success' && Array.isArray(d.vacantes)) indiceVac[p] = d.vacantes.map(mapVac).filter(v => v.folio && !v.bloqueada);
-      } catch (_) {}
-      hechos++;
-      filtroHint.textContent = '⏳ Cargando estados y ciudades de las vacantes… (' + hechos + '/' + total + ')';
-      if (hechos % 5 === 0) llenarEstadosFiltro();
-    }
-  };
-  await Promise.all(Array.from({ length: 4 }, worker));
-  indiceListo = Object.keys(indiceVac).length > 0;
-  llenarEstadosFiltro();
-  filtroHint.textContent = Object.keys(indiceVac).length
-    ? 'Filtra por estado y/o ciudad para reducir la lista de puestos.'
-    : '⚠️ No se pudieron cargar los estados y ciudades de las vacantes.';
-}
-
-filtroEstado.addEventListener('change', () => { filtroCiudad.value = ''; llenarCiudadesFiltro(); pintarVacantes(); });
-filtroCiudad.addEventListener('change', () => pintarVacantes());
-
-const selEstado  = document.getElementById('estado');
-const inpCiudad  = document.getElementById('ciudadMunicipio');
-const ubicHint   = document.getElementById('ubicHint');
-
-// Estado y Ciudad se capturan siempre a mano (no dependen de la vacante elegida).
-// modo 'manual' = va a cartera, donde son obligatorios; cualquier otro modo solo cambia el texto de ayuda.
-function modoUbicacion(modo) {
-  selEstado.disabled = false;
-  inpCiudad.readOnly = false;
-  inpCiudad.placeholder = 'Ciudad o municipio';
-  ubicHint.textContent = modo === 'manual'
-    ? 'Obligatorio: ' + T('este referido va', 'esta persona va') + ' a cartera, captura su estado y ciudad.'
-    : 'Captura el estado y la ciudad ' + T('del referido', 'de la persona a regularizar') + '.';
-}
-
-let catalogoPuestos = [];
-let puestoActual    = '';     // puesto cuyas vacantes están en pantalla
-let vacantesPuesto  = [];     // vacantes abiertas de ese puesto
-let vacantesListas  = false;  // true cuando la consulta terminó bien
-let seleccion       = null;   // { tipo:'vacante', folio, sucursal, estado, ciudad, estatus } | { tipo:'cartera' }
-let reqVac          = 0;      // descarta respuestas viejas si el usuario cambia de puesto
-let vacanteCache    = null;   // { folio, res } — solo respuestas definitivas de verificarVacante
-
-function jsonpGet(params, prefijo, msgTimeout, msgError, ms = 15000) {
-  return new Promise((resolve, reject) => {
-    const cb = prefijo + Date.now() + '_' + Math.floor(Math.random() * 1000);
-    const s  = document.createElement('script');
-    const limpiar = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
-    const timer = setTimeout(() => { limpiar(); reject(new Error(msgTimeout)); }, ms);
-    window[cb] = d => { limpiar(); resolve(d); };
-    s.onerror  = () => { limpiar(); reject(new Error(msgError)); };
-    s.src = GOOGLE_WEBAPP + '?' + params + '&callback=' + cb;
-    document.body.appendChild(s);
-  });
-}
-
-const pedirVacante = folio =>
-  jsonpGet('action=vacante&folio=' + encodeURIComponent(folio), 'jsonpVac_',
-           'Tiempo de espera agotado al verificar la vacante.', 'No se pudo conectar para verificar la vacante.');
-
-const pedirVacantesPuesto = puesto =>
-  jsonpGet('action=vacantes_puesto&puesto=' + encodeURIComponent(puesto), 'jsonpVacPuesto_',
-           'Tiempo de espera agotado al consultar las vacantes.', 'No se pudo conectar para consultar las vacantes.');
-
-// Revalida un folio puntual (se usa al enviar)
-async function verificarVacante(folioRaw) {
-  const folio = String(folioRaw || '').trim().toUpperCase();
-  if (vacanteCache && vacanteCache.folio === folio) return vacanteCache.res;
-  let res;
-  try {
-    const d = await pedirVacante(folio);
-    if (d.status !== 'success') {
-      res = { ok: false, definitivo: true, mensaje: d.mensaje || ('El Folio de Vacante no existe.' + '\n' + MSG_RH) };
-    } else {
-      const est  = String(d.estatus || '').trim();
-      const bloq = (typeof d.bloqueada === 'boolean') ? d.bloqueada : ESTATUS_VACANTE_BLOQUEADOS.map(claveEstatus).includes(claveEstatus(est));
-      res = {
-        ok: !bloq, definitivo: true,
-        folio: d.folio || folio,
-        estatus: est || '—',
-        sucursal: d.sucursal || '', puesto: d.puesto || '',
-        mensaje: bloq ? (d.mensaje || MSG_RH) : ''
-      };
-    }
-  } catch (err) {
-    return { ok: false, definitivo: false, mensaje: err.message };
-  }
-  vacanteCache = { folio, res };
-  return res;
-}
-
-function avisar(cls, txt) { vacantesAviso.className = cls; vacantesAviso.textContent = txt; }
-
-function limpiarVacantes() {
-  reqVac++;
-  puestoActual = ''; vacantesPuesto = []; vacantesListas = false; seleccion = null;
-  modoUbicacion('espera');
-  vacantesBox.style.display = 'none';
-  document.getElementById('carteraSucursalWrap').style.display = 'none';
-  document.getElementById('sucursalCartera').value = '';
-  vacantesTitulo.textContent = '';
-  vacantesLista.textContent = '';
-  vacantesCartera.textContent = '';
-  avisar('', '');
-}
-
-function seleccionar(sel) {
-  const antes = seleccion;
-  seleccion = sel;
-  modoUbicacion(sel.tipo === 'cartera' ? 'manual' : 'normal');
-  document.getElementById('carteraSucursalWrap').style.display = sel.tipo === 'cartera' ? 'block' : 'none';
-  pintarVacantes();
-}
-
-async function elegirPuesto(nombre) {
-  const puesto = String(nombre || '').trim();
-  if (!puesto) { limpiarVacantes(); return; }
-  if (puesto === puestoActual) return;
-  limpiarVacantes();
-  puestoActual = puesto;
-  const mio = reqVac;
-  vacantesBox.style.display = 'block';
-  vacantesTitulo.textContent = 'Buscando vacantes de ' + puesto + '…';
-  try {
-    const d = await pedirVacantesPuesto(puesto);
-    if (mio !== reqVac) return;   // el usuario ya cambió de puesto
-    if (d.status !== 'success' || !Array.isArray(d.vacantes)) throw new Error(d.mensaje || 'El servidor no devolvió la lista de vacantes.');
-    vacantesPuesto = d.vacantes.map(mapVac).filter(v => v.folio && !v.bloqueada);
-    llenarEstadosFiltro();
-    vacantesListas = true;
-    if (!vacantesPuesto.length) seleccionar({ tipo: 'cartera' });
-    pintarVacantes();
-  } catch (err) {
-    if (mio !== reqVac) return;
-    // No se pudo consultar: no se bloquea al usuario, el referido sigue como cartera
-    vacantesPuesto = []; vacantesListas = true;
-    seleccionar({ tipo: 'cartera' });
-    pintarVacantes();
-    avisar('warn', '⚠️ No se pudieron consultar las vacantes (' + err.message + ').\n' + T('El referido', 'La persona a regularizar') + ' se registrará en cartera. Para reintentar, vuelve a elegir el puesto.');
-  }
-}
-
-// textContent (no innerHTML): los datos vienen de la hoja
-function crearFila(icono, etiqueta, valor) {
-  const r = document.createElement('div');
-  r.className = 'vac-row';
-  const e = document.createElement('span');
-  e.textContent = icono + ' ' + etiqueta + ': ';
-  r.appendChild(e);
-  r.appendChild(document.createTextNode(valor || '—'));
-  return r;
-}
-
-// Agrupa vacantes idénticas (mismo estado, ciudad, formato y sucursal) en una sola ficha
-function agruparVacantes(vacs) {
-  const mapa = new Map();
-  vacs.forEach(v => {
-    const clave = [v.estado, v.ciudad, v.formato, v.sucursal].map(normTxt).join('|');
-    if (!mapa.has(clave)) mapa.set(clave, { clave, estado: v.estado, ciudad: v.ciudad, formato: v.formato, sucursal: v.sucursal, vacantes: [] });
-    mapa.get(clave).vacantes.push({ folio: v.folio, estatus: v.estatus });
-  });
-  return [...mapa.values()];
-}
-
-function pintarVacantes() {
-  if (!vacantesListas) return;
-  const totalAbiertas = vacantesPuesto.length;
-
-  const hayFiltro = !!(filtroEstado.value || normTxt(filtroCiudad.value));
-  const filtradas = vacantesPuesto.filter(coincideFiltro);
-  const grupos = agruparVacantes(filtradas);
-  const total  = filtradas.length;
-
-  vacantesLista.textContent = '';
-  vacantesCartera.textContent = '';
-  vacantesTitulo.textContent = totalAbiertas
-    ? (hayFiltro ? total + ' de ' + totalAbiertas : totalAbiertas) + (totalAbiertas === 1 ? ' vacante abierta' : ' vacantes abiertas') + ' para ' + puestoActual + ' — toca la que corresponda ' + T('al referido', 'a la persona a regularizar')
-    : 'Vacantes de ' + puestoActual;
-
-  if (!totalAbiertas)  avisar('info', 'No hay vacantes abiertas para este puesto.\nPuedes continuar: ' + T('el referido', 'la persona a regularizar') + ' se irá a la cartera de vacantes.');
-  else if (!total)     avisar('warn', 'No hay vacantes con ese estado y ciudad. Prueba con otra ciudad o borra el filtro.');
-  else                 avisar('', '');
-
-  grupos.forEach(g => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'vac-card' + (seleccion && seleccion.tipo === 'vacante' && seleccion.clave === g.clave ? ' sel' : '');
-    b.appendChild(crearFila('🗺️', 'Estado', g.estado));
-    b.appendChild(crearFila('🏙️', 'Ciudad', g.ciudad));
-    b.appendChild(crearFila('🏬', 'Formato', g.formato));
-    b.appendChild(crearFila('📍', 'Sucursal', g.sucursal));
-    const n = g.vacantes.length;
-    if (n > 1) {
-      const tag = document.createElement('div');
-      tag.className = 'vac-tag';
-      tag.textContent = n + ' vacantes disponibles';
-      b.appendChild(tag);
-    } else {
-      const sub = document.createElement('div');
-      sub.className = 'vac-sub';
-      sub.textContent = [g.vacantes[0].folio, g.vacantes[0].estatus].filter(Boolean).join(' · ');
-      b.appendChild(sub);
-    }
-    b.addEventListener('click', () => seleccionar({
-      tipo: 'vacante', clave: g.clave, folio: g.vacantes[0].folio, folios: g.vacantes.map(x => x.folio),
-      sucursal: g.sucursal, formato: g.formato, estado: g.estado, ciudad: g.ciudad, estatus: g.vacantes[0].estatus
-    }));
-    vacantesLista.appendChild(b);
-  });
-
-  const c = document.createElement('button');
-  c.type = 'button';
-  c.className = 'vac-card cartera' + (seleccion && seleccion.tipo === 'cartera' ? ' sel' : '');
-  const ct = document.createElement('div');
-  ct.className = 'vac-row';
-  ct.textContent = '📂 ' + (totalAbiertas ? 'Si la vacante no se encuentra disponible en la lista, ' + T('el referido quedará registrado', 'la persona a regularizar quedará registrada') + ' como Cartera de Vacante para su seguimiento posterior.' : 'Cartera de vacantes');
-  c.appendChild(ct);
-  const sub = document.createElement('div');
-  sub.className = 'vac-sub';
-  sub.textContent = T('Este referido se contará', 'Esta persona se contará') + ' para la cartera de vacantes.';
-  c.appendChild(sub);
-  c.addEventListener('click', () => seleccionar({ tipo: 'cartera' }));
-  vacantesCartera.appendChild(c);   // fuera del scroll: siempre visible
-}
-
-// Si cambia el texto del puesto, se descartan las fichas anteriores
-inputPuesto.addEventListener('input', () => {
-  if (inputPuesto.value.trim() !== puestoActual) limpiarVacantes();
-});
-// Si escribió el puesto completo sin tocar la lista, se reconoce al salir del campo
-inputPuesto.addEventListener('blur', () => setTimeout(() => {
-  const txt = inputPuesto.value.trim();
-  if (!txt || txt === puestoActual) return;
-  const exacto = catalogoPuestos.find(p => normTxt(p) === normTxt(txt));
-  if (exacto) { inputPuesto.value = exacto; elegirPuesto(exacto); }
-  else        { elegirPuesto(txt); }   // puesto fuera de la lista: no se limita, se consulta y, si no hay vacante, va a cartera
-}, 220));
-
-modoUbicacion('espera');
-
-/* ══════════════════════════════════════════════
-   CONSULTA DE ESTATUS POR FOLIO (JSONP, sin CORS)
-   ══════════════════════════════════════════════ */
-const modalEstatus  = document.getElementById('modalEstatus');
-const inputFolioC   = document.getElementById('folioConsulta');
-const btnBuscar     = document.getElementById('btnBuscarEstatus');
-const estatusMsg    = document.getElementById('estatusMsg');
-const estatusResult = document.getElementById('estatusResultado');
-
-function abrirModalEstatus() {
-  estatusMsg.textContent = '';
-  estatusResult.style.display = 'none';
-  modalEstatus.classList.add('open');
-  setTimeout(() => inputFolioC.focus(), 50);
-}
-function cerrarModalEstatus() { modalEstatus.classList.remove('open'); }
-
-document.getElementById('botonConsultar').onclick = abrirModalEstatus;
-document.getElementById('btnCerrarEstatus').onclick = cerrarModalEstatus;
-modalEstatus.addEventListener('mousedown', e => { if (e.target === modalEstatus) cerrarModalEstatus(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModalEstatus(); });
-inputFolioC.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); btnBuscar.click(); } });
-
-function pedirEstatus(folio) {
-  return new Promise((resolve, reject) => {
-    const cb = 'jsonpEst_' + Date.now();
-    const s  = document.createElement('script');
-    const limpiar = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
-    const timer = setTimeout(() => { limpiar(); reject(new Error('Tiempo de espera agotado. Intenta de nuevo.')); }, 15000);
-    window[cb] = d => { limpiar(); resolve(d); };
-    s.onerror  = () => { limpiar(); reject(new Error('No se pudo conectar con el servidor.')); };
-    s.src = GOOGLE_WEBAPP + '?action=consulta&folio=' + encodeURIComponent(folio) + '&callback=' + cb;
-    document.body.appendChild(s);
-  });
-}
-
-btnBuscar.onclick = async function () {
-  const folio = inputFolioC.value.trim();
-  estatusResult.style.display = 'none';
-  if (!folio) { estatusMsg.className = 'err'; estatusMsg.textContent = '❌ Escribe tu folio.'; return; }
-
-  btnBuscar.disabled = true;
-  estatusMsg.className = 'info';
-  estatusMsg.textContent = 'Consultando…';
-
-  try {
-    const d = await pedirEstatus(folio);
-    if (d.status !== 'success') throw new Error(d.mensaje || 'No se encontró el folio.');
-
-    // textContent (no innerHTML): los datos vienen de la hoja
-    const v = x => (x && String(x).trim()) ? x : '—';
-    document.getElementById('resFolio').textContent     = d.folio;
-    document.getElementById('resEstatus').textContent   = v(d.estatus);
-    document.getElementById('resFecha').textContent     = v(d.fecha);
-    document.getElementById('resRefiere').textContent   = v(d.refiere);
-    document.getElementById('resReferido').textContent  = v(d.referido);
-    document.getElementById('resSucursal').textContent  = v(d.sucursal);
-    document.getElementById('resPuesto').textContent    = v(d.puesto);
-
-    const esReg = /^REG/i.test(String(d.folio));
-    document.getElementById('lblRefiere').textContent  = esReg ? '👤 Quien solicita' : '👤 Quien refiere';
-    document.getElementById('lblReferido').textContent = esReg ? '🙋 Persona a regularizar' : '🙋 Referido';
-
-    estatusMsg.textContent = '';
-    estatusResult.style.display = 'block';
-  } catch (err) {
-    estatusMsg.className = 'err';
-    estatusMsg.textContent = '❌ ' + err.message;
-  } finally {
-    btnBuscar.disabled = false;
-  }
-};
-
-/* ══════════════════════════════════════════════
-   ACTUALIZACIÓN OBLIGATORIA
-   Cada minuto (y al volver a la pestaña) se descarga esta misma página sin caché y se compara
-   su <meta name="app-version">. Si cambió, se bloquea la pantalla y se recarga con la versión nueva.
-   - Mientras se envía el registro o ya se muestra el folio NO se interrumpe (se espera).
-   - Si el formulario está vacío: recarga sola en 15 s.
-   - Si ya hay datos capturados: no recarga sola; exige pulsar el botón (avisa que se perderán).
-   ══════════════════════════════════════════════ */
-const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '0';
-const UPDATE_CHECK_MS = 60000;
-const UPDATE_COUNTDOWN_S = 15;
-let _updateMostrado = false;
-
-function formularioOcupado() {
-  // Enviando (botón deshabilitado) o folio ya mostrado: no se debe recargar
-  const folio = document.getElementById('folioBox');
-  const folioVisible = folio && getComputedStyle(folio).display !== 'none';
-  return !!(btnEnviar && btnEnviar.disabled) || folioVisible;
-}
-function formularioConDatos() {
-  const f = document.getElementById('formReferidos');
-  if (!f) return false;
-  if (evidenciasProd.length > 0) return true;
-  return Array.from(f.elements).some(el => {
-    if (!el.name && !el.id) return false;
-    const t = (el.type || '').toLowerCase();
-    if (['button','submit','reset','hidden'].includes(t)) return false;
-    if (t === 'file') return el.files && el.files.length > 0;
-    if (t === 'checkbox' || t === 'radio') return el.checked;
-    return String(el.value || '').trim() !== '';
-  });
-}
-
-function mostrarAvisoActualizacion(nueva) {
-  if (_updateMostrado) return;
-  _updateMostrado = true;
-  const conDatos = formularioConDatos();
-  const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.85);display:flex;align-items:center;justify-content:center;padding:20px;font-family:"IBM Plex Sans",Arial,sans-serif;';
-  ov.innerHTML = `
-    <div style="background:#fff;color:#1a2535;border:2px solid #000000;border-radius:16px;max-width:400px;width:100%;padding:26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);">
-      <div style="font-size:40px;line-height:1;">🔄</div>
-      <h2 style="margin:10px 0 8px;font-size:19px;font-weight:700;color:#000000;">Nueva versión disponible</h2>
-      <p style="margin:0 0 14px;color:#64748b;font-size:14px;">
-        El formulario se actualizó y es necesario recargarlo para continuar.
-        ${conDatos ? '<br><b style="color:#dc2626;">Lo que alcanzaste a capturar se borrará y tendrás que llenarlo de nuevo.</b>' : ''}
-      </p>
-      <button id="updateNowBtn" style="background:#000000;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;width:100%;">Actualizar ahora</button>
-      ${conDatos ? '' : `<p style="margin:12px 0 0;font-size:12px;color:#64748b;">Se actualizará solo en <b id="updateSecs">${UPDATE_COUNTDOWN_S}</b> s</p>`}
-    </div>`;
-  document.body.appendChild(ov);
-  const recargar = () => {
-    const u = new URL(location.href);
-    u.searchParams.set('_v', nueva);   // salta la caché; conserva ?prueba=1 y demás parámetros
-    location.replace(u.toString());
-  };
-  ov.querySelector('#updateNowBtn').onclick = recargar;
-  if (!conDatos) {
-    let left = UPDATE_COUNTDOWN_S;
-    setInterval(() => {
-      left--;
-      const el = document.getElementById('updateSecs');
-      if (el) el.textContent = Math.max(left, 0);
-      if (left <= 0) recargar();
-    }, 1000);
-  }
-}
-
-async function revisarActualizacion() {
-  if (_updateMostrado || location.protocol === 'file:') return;
-  try {
-    const u = new URL(location.href);
-    u.hash = '';
-    u.searchParams.set('_chk', Date.now());
-    const r = await fetch(u.toString(), { cache: 'no-store' });
-    if (!r.ok) return;
-    const html = await r.text();
-    const m = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
-    if (m && m[1] && m[1] !== APP_VERSION) {
-      if (formularioOcupado()) return;   // se reintenta en el siguiente ciclo
-      mostrarAvisoActualizacion(m[1]);
-    }
-  } catch (e) { /* sin red: se reintenta después */ }
-}
-
-(function iniciarRevisionActualizacion() {
-  const tag = document.createElement('div');
-  tag.textContent = 'v' + APP_VERSION;
-  tag.style.cssText = 'position:fixed;right:8px;bottom:6px;font-size:11px;opacity:.45;z-index:50;pointer-events:none;font-family:monospace;';
-  document.body.appendChild(tag);
-  setTimeout(revisarActualizacion, 3000);
-  setInterval(revisarActualizacion, UPDATE_CHECK_MS);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisarActualizacion(); });
-  window.addEventListener('online', revisarActualizacion);
-})();
+const GOOGLE_WEBAPP="https://script.google.com/macros/s/AKfycby2O9YEPmzaE9B1xE7CaE6oo83gb8giEhi_RFEdUyAjbTB9qYTsSmPaK7gOvwALv7S4/exec";
+const DEMO=/[?&]demo=1/.test(location.search),NA='(SIN DATO)',$=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+const DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],HL=[...Array(24).keys()].map(h=>h+'h');
+const NOM={refiere:'Quién refiere',sucursal:'Sucursal',puesto:'Puesto',estatus:'Estatus',tipo:'Tipo'};
+let ALL=[],FIL=[],DIAG=null,AV='',TAB='res',SORT={},SEL=null,CH={};
+const tema=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('temaBET',t)}catch(e){}};
+const msg=t=>$('msg').textContent=t;
+function jsonp(params,ms=60000){return new Promise((ok,ko)=>{const cb='jsonpDash_'+Date.now()+'_'+Math.floor(Math.random()*1000),s=document.createElement('script'),lim=()=>{clearTimeout(t);delete window[cb];s.remove()},t=setTimeout(()=>{lim();ko(new Error('Tiempo de espera agotado.'))},ms);
+ window[cb]=d=>{lim();ok(d)};s.onerror=()=>{lim();ko(new Error('No se pudo conectar con el servidor.'))};s.src=GOOGLE_WEBAPP+'?'+params+'&callback='+cb;document.body.appendChild(s)})}
+function parseFecha(s){if(!s)return null;let m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);if(m)return new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0));
+ m=String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0));const d=new Date(s);return isNaN(d)?null:d}
+const dk=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()),mk=t=>t.getFullYear()+'-'+pad(t.getMonth()+1);
+function demoRows(){const suc=['CDMX Norte','Guadalajara','Monterrey','Puebla','Querétaro'],pue=['Repartidor','Auxiliar de almacén','Chofer','Supervisor'],est=['Nuevo','En proceso','Contratado','Descartado'],nom=['Ana López','Luis Pérez','María Ruiz','Jorge Díaz','Sofía Vega','Carlos Mena'],r=[];
+ for(let i=0;i<125;i++){const d=new Date();d.setDate(d.getDate()-Math.floor(Math.random()*40));const car=Math.random()<.2,sf=i>=120,p=(sf||(i%3===0&&!car));
+ r.push({folio:sf?'SIN FOLIO':'FOL-'+String(1000+i),fecha:ymd(d)+' 10:00',estatus:est[i%4],refiere:nom[i%6],referido:nom[(i*3+1)%6]+' '+i,sucursal:car?'CARTERA':suc[i%5],puesto:pue[i%4],tipo:sf?'SIN FOLIO':(car?'CARTERA':'VACANTE'),estado:'—',ciudad:'—',pagado:p?'SI':'NO',pago_valor:p?'PAGADO':''})}return r}
+const ymd=d=>d?dk(d):'';
+async function cargar(auto){if(!auto){$('pan').hidden=false;msg('Cargando datos…')}$('bsrc').disabled=true;
+ try{let rows;if(DEMO)rows=demoRows();else{const d=await jsonp('action=dashboard_referidos');if(d.status!=='success')throw new Error(d.mensaje||'El servidor no devolvió datos (¿ya publicaste la nueva versión del script?).');rows=d.rows||[];AV=d.pago_aviso||'';DIAG=d.diag||null}
+ setData(rows)}catch(e){if(!auto||$('app').hidden){$('pan').hidden=false;msg('❌ '+e.message)}}finally{$('bsrc').disabled=false}}
+function setData(rows){const U=v=>String(v==null?'':v).trim().toUpperCase()||NA,cn={};
+ ALL=rows.map(r=>{const o={...r,t:parseFecha(r.fecha)};for(const k of['refiere','referido','sucursal','puesto','estatus','tipo','estado','ciudad'])o[k]=U(r[k]);
+  const rk=norm(r.refiere)||NA;o.refiere=cn[rk]||(cn[rk]=o.refiere);o.rn=norm(r.referido);o.con=o.estatus.includes('CONTRAT');o.pg=r.pagado==='SI';return o});
+ const f=(id,k,l)=>{const o=$(id).value,v=[...new Set(ALL.map(r=>r[k]))].sort((a,b)=>a.localeCompare(b,'es'));$(id).innerHTML=`<option value="">${l}</option>`+v.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=o};
+ f('ft','tipo','Todos');f('fe','estatus','Todos');f('fs','sucursal','Todas');f('fu','puesto','Todos');
+ $('lr').innerHTML=[...new Set(ALL.map(r=>r.refiere))].sort((a,b)=>a.localeCompare(b,'es')).map(v=>`<option value="${esc(v)}">`).join('');
+ $('pan').hidden=true;$('app').hidden=false;$('upd').textContent=(DEMO?'🧪 DATOS DE EJEMPLO · ':'')+'Actualizado: '+new Date().toLocaleString('es-MX');
+ $('tb').innerHTML=[['res','Resumen'],['pat','🔎 Análisis'],['ref','Referidores'],['sp','Sucursal · Puesto'],['pag','Pagos'],['det','Detalle']].map(([k,l])=>`<button data-t="${k}" onclick="TAB='${k}';R()">${l}</button>`).join('');R()}
+function limpiar(){['fd','fh','ft','fe','fs','fu','fp','fr','fb'].forEach(i=>$(i).value='');SEL=null;R()}
+function getD(){const d=$('fd').value,h=$('fh').value,q=norm($('fb').value),rf=norm($('fr').value),pg=$('fp').value;
+ return ALL.filter(r=>{const f=r.t?dk(r.t):'';return(!d||(f&&f>=d))&&(!h||(f&&f<=h))&&(!$('ft').value||r.tipo===$('ft').value)&&(!$('fe').value||r.estatus===$('fe').value)&&(!$('fs').value||r.sucursal===$('fs').value)&&(!$('fu').value||r.puesto===$('fu').value)&&(pg!=='SI'||r.pg)&&(pg!=='NO'||!r.pg)&&(!rf||norm(r.refiere).includes(rf))&&(!q||norm([r.folio,r.refiere,r.referido,r.sucursal,r.puesto,r.ciudad,r.estatus].join(' ')).includes(q))})}
+const grp=(a,f)=>{const m=new Map();for(const x of a){const k=f(x);(m.get(k)||m.set(k,[]).get(k)).push(x)}return m};
+const pc=(a,b)=>b?(a*100/b).toFixed(1)+'%':'—',hh=h=>h==null?'—':pad(h)+':00',fdt=t=>t?`${pad(t.getDate())}/${pad(t.getMonth()+1)} ${pad(t.getHours())}:${pad(t.getMinutes())}`:'—';
+function dom(a,k){const m=new Map();for(const r of a)m.set(r[k],(m.get(r[k])||0)+1);return[...m].sort((x,y)=>y[1]-x[1])[0]||[NA,0]}
+function stats(l){const hr=Array(24).fill(0),wd=Array(7).fill(0),dm=Array(31).fill(0),dy=new Map();let f=null,la=null,con=0,pg=0;
+ for(const r of l){if(r.con)con++;if(r.pg)pg++;if(r.t){hr[r.t.getHours()]++;wd[(r.t.getDay()+6)%7]++;dm[r.t.getDate()-1]++;const k=dk(r.t);dy.set(k,(dy.get(k)||0)+1);if(!f||r.t<f)f=r.t;if(!la||r.t>la)la=r.t}}
+ const mx=Math.max(...hr);return{n:l.length,con,pg,hr,wd,dm,dy,days:dy.size,maxd:Math.max(0,...dy.values()),f,la,peak:mx?hr.indexOf(mx):null}}
+function ch(id,cfg){if(CH[id])CH[id].destroy();const c=$(id);if(c)CH[id]=new Chart(c,cfg)}
+const OP=(x)=>({animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}},...x});
+const bar=(id,lb,d)=>ch(id,{type:'bar',data:{labels:lb,datasets:[{data:d,backgroundColor:'#93d502',borderRadius:4}]},options:OP()});
+function brk(l,k,t){const g=[...grp(l,r=>r[k])].map(([a,b])=>[a,b.length]).sort((a,b)=>b[1]-a[1]),m=g[0]?g[0][1]:1;
+ return`<div class="card"><h4>${t} <small>(${g.length})</small></h4><div class="sc">${g.map(([a,n])=>`<div class="rw"><span>${esc(a)}</span><b>${n}</b><em>${(n*100/l.length).toFixed(1)}%</em><div class="bar"><i style="width:${n*100/m}%"></i></div></div>`).join('')||'<p class="mu">Sin datos</p>'}</div></div>`}
+const tb=(h,lf,rows)=>`<div class="tw"><table><thead><tr>${h.map((x,i)=>`<th${lf.includes(i)?' class="l"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td${lf.includes(i)?' class="l"':''}>${x}</td>`).join('')}</tr>`).join('')||`<tr><td class="l" colspan="${h.length}">Sin hallazgos</td></tr>`}</tbody></table></div>`;
+function mtx(l,rk,ck,t,max,mc){const cs=[...grp(l,r=>r[ck])].sort((a,b)=>b[1].length-a[1].length).slice(0,mc||8).map(x=>x[0]),rs=[...grp(l,r=>r[rk])].sort((a,b)=>b[1].length-a[1].length).slice(0,max);
+ return`<div class="card"><h4>${t}</h4>${tb([NOM[rk],...cs.map(esc),'Total'],[0],rs.map(([n,a])=>[esc(n),...cs.map(c=>a.filter(r=>r[ck]===c).length||''),'<b>'+a.length+'</b>']))}</div>`}
+function heat(l){const m=Array.from({length:7},()=>Array(24).fill(0));let mx=1;for(const r of l)if(r.t){const v=++m[(r.t.getDay()+6)%7][r.t.getHours()];if(v>mx)mx=v}
+ return`<div class="card"><h4>Mapa de calor · día de la semana × hora</h4><div style="overflow:auto"><div class="hm"><span></span>${HL.map(h=>`<s>${h}</s>`).join('')}${DIAS.map((d,i)=>`<span>${d}</span>`+m[i].map((v,h)=>`<u style="background:rgba(147,213,2,${v?(.15+.85*v/mx).toFixed(2):0})" title="${d} ${h}:00 → ${v}">${v||''}</u>`).join('')).join('')}</div></div></div>`}
+const kp=a=>`<div class="kp">${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const pgT=r=>r.pg?`<span class="tg ok">${esc(r.pago_valor||'PAGADO')}</span>`:'<span class="tg">NO PAGADO</span>';
+const CO=[['folio','Folio'],['fecha','Fecha'],['refiere','Quién refiere'],['referido','Referido'],['tipo','Tipo'],['estatus','Estatus'],['pg','Pago'],['sucursal','Sucursal'],['puesto','Puesto'],['estado','Estado'],['ciudad','Ciudad']];
+const tbl=(a,n)=>tb(CO.map(c=>c[1]),CO.map((_,i)=>i),[...a].sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,n).map(r=>CO.map(([k])=>k==='pg'?pgT(r):k==='folio'?'<b>'+esc(r[k])+'</b>':esc(r[k]))));
+function R(){document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));const l=getD(),s=stats(l);FIL=l;let w='';
+ if(AV)w+=`<div class="al">⚠ ${esc(AV)}</div>`;
+ if(!l.some(r=>r.t))w+='<div class="al">⚠️ No hay fechas válidas: sin ellas no hay análisis por día ni por hora.</div>';else if(!l.some(r=>r.t&&(r.t.getHours()||r.t.getMinutes())))w+='<div class="al">⚠️ Las fechas no traen hora: el análisis por hora no es confiable.</div>';
+ $('al').innerHTML=w;
+ if(!l.length){$('v').innerHTML='<div class="card">Sin referidos con esos filtros.</div>';return}
+ ({res,pat,ref:refs,sp,pag,det})[TAB](l,s)}
+function res(l,s){const dias=[...s.dy].sort((a,b)=>a[0]<b[0]?-1:1),wk=new Date();wk.setDate(wk.getDate()-7);const rf=new Set(l.map(r=>r.refiere)).size,ma=dias.map((_,i)=>{const z=dias.slice(Math.max(0,i-6),i+1);return+(z.reduce((a,b)=>a+b[1],0)/z.length).toFixed(2)});
+ $('v').innerHTML=kp([[l.length,'Referidos'],[l.filter(r=>r.tipo==='VACANTE').length,'A vacante'],[l.filter(r=>r.tipo==='CARTERA').length,'A cartera'],[l.filter(r=>r.tipo==='SIN FOLIO').length,'Pagados sin folio'],[rf,'Referidores únicos'],[(l.length/rf).toFixed(1),'Referidos por referidor'],[l.filter(r=>r.t&&r.t>=wk).length,'Últimos 7 días'],[s.con+' ('+pc(s.con,l.length)+')','Contratados'],[s.pg+' ('+pc(s.pg,l.length)+')','💰 Pagados'],[l.length-s.pg,'Por pagar'],[hh(s.peak),'Hora pico'],[s.days?(l.length/s.days).toFixed(1):'—','Referidos por día activo']])+
+ `<div class="gr"><div class="card"><h4>Referidos por hora</h4><div class="cv"><canvas id="c1"></canvas></div></div><div class="card"><h4>Por día de la semana</h4><div class="cv"><canvas id="c2"></canvas></div></div></div><div class="card"><h4>Tendencia diaria <small>· línea = promedio móvil 7 días</small></h4><div class="cv"><canvas id="c3"></canvas></div></div>`+heat(l)+
+ `<div class="gr">${brk(l,'estatus','Por estatus')}${brk(l,'sucursal','Por sucursal')}${brk(l,'puesto','Por puesto')}${brk(l,'refiere','Top referidores')}</div>`;
+ bar('c1',HL,s.hr);bar('c2',DIAS,s.wd);ch('c3',{data:{labels:dias.map(d=>d[0]),datasets:[{type:'bar',data:dias.map(d=>d[1]),backgroundColor:'rgba(147,213,2,.55)',borderRadius:3},{type:'line',data:ma,borderColor:'#4d6b00',tension:.3,pointRadius:0}]},options:OP()})}
+function pat(l,s){const g=[...grp(l,r=>r.refiere)].filter(([n])=>n!==NA).map(([n,a])=>({n,a,s:stats(a)})),N=g.length,gc=l.length?s.con/l.length:0,so=[...g].sort((a,b)=>b.s.n-a.s.n),tp=Math.max(1,Math.ceil(N*.1)),tot=g.reduce((x,o)=>x+o.s.n,0)||1,tpN=so.slice(0,tp).reduce((x,o)=>x+o.s.n,0);
+ const one=g.filter(o=>o.s.n===1).length,pw=g.filter(o=>o.s.n>=5).length,bk=[1,2,3,4,5].map(i=>g.filter(o=>i<5?o.s.n===i:o.s.n>=5).length);
+ const q3=g.filter(o=>o.s.n>=3).map(o=>({...o,cv:o.s.con/o.s.n})).sort((a,b)=>b.s.n-a.s.n);
+ const af=q3.map(o=>({o,su:dom(o.a,'sucursal'),pu:dom(o.a,'puesto')})).filter(x=>x.su[1]/x.o.s.n>=.7||x.pu[1]/x.o.s.n>=.7);
+ const bu=[];for(const o of g)for(const[d,c]of o.s.dy)if(c>=3)bu.push([o.n,d,c]);bu.sort((a,b)=>b[2]-a[2]);
+ const dv=[...s.dy.values()],mu=dv.reduce((a,b)=>a+b,0)/(dv.length||1),sd=Math.sqrt(dv.reduce((a,b)=>a+(b-mu)**2,0)/(dv.length||1)),sp=[...s.dy].filter(([,c])=>c>mu+2*sd&&c>=3).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const dp=[...grp(l.filter(r=>r.rn),r=>r.rn)].filter(([,a])=>a.length>1).map(([,a])=>({n:a[0].referido,c:a.length,rf:new Set(a.map(r=>r.refiere)).size,f:a.map(r=>r.folio).join(', ')})).sort((a,b)=>b.rf-a.rf||b.c-a.c);
+ const fm={};for(const o of g){const m=o.a.filter(r=>r.t).map(r=>mk(r.t)).sort();if(m.length)fm[o.n]=m[0]}
+ const ms=[...new Set(l.filter(r=>r.t).map(r=>mk(r.t)))].sort(),nw=ms.map(m=>g.filter(o=>fm[o.n]===m).length),rc=ms.map(m=>g.filter(o=>fm[o.n]<m&&o.a.some(r=>r.t&&mk(r.t)===m)).length);
+ const cv=k=>[...grp(l,r=>r[k])].filter(([n,a])=>n!==NA&&a.length>=5).map(([n,a])=>[n,a.filter(r=>r.con).length/a.length,a.length]).sort((a,b)=>b[1]-a[1]);
+ const qa=s.dm.slice(0,15).reduce((a,b)=>a+b,0),qt=s.dm.reduce((a,b)=>a+b,0),wi=s.wd.indexOf(Math.max(...s.wd)),pend=l.filter(r=>r.con&&!r.pg).length,I=[];
+ I.push(`<b>Concentración:</b> el 10% de los referidores (${tp} de ${N}) genera el ${(tpN*100/tot).toFixed(0)}% de los referidos.`);
+ I.push(`<b>Recurrencia:</b> ${one} referidores (${pc(one,N)}) refirió una sola vez; ${N-one} repiten y ${pw} refieren 5 o más.`);
+ if(q3.length)I.push(`<b>Calidad:</b> ${q3.filter(o=>o.s.con===0).length} de ${q3.length} referidores con 3+ referidos no tienen ningún contratado; ${q3.filter(o=>o.cv>=gc+.15).length} superan la conversión global (${pc(s.con,l.length)}) por 15 pts o más.`);
+ for(const[k,t]of[['sucursal','sucursal'],['puesto','puesto']]){const c=cv(k);if(c.length>1)I.push(`<b>Conversión por ${t}</b> (mín. 5 referidos): mejor ${esc(c[0][0])} (${(c[0][1]*100).toFixed(0)}%), más baja ${esc(c[c.length-1][0])} (${(c[c.length-1][1]*100).toFixed(0)}%).`)}
+ if(qt)I.push(`<b>Calendario:</b> ${pc(qa,qt)} de los referidos entran del día 1 al 15 del mes; el día de la semana más fuerte es ${DIAS[wi]} (${pc(s.wd[wi],qt)}).`);
+ if(af.length)I.push(`<b>Afinidad:</b> ${af.length} referidores con 3+ referidos mandan al menos 70% a una misma sucursal o puesto.`);
+ if(bu.length)I.push(`<b>Ráfagas:</b> ${bu.length} casos de un referidor con 3+ referidos el mismo día (máx. ${bu[0][2]}, ${esc(bu[0][0])}).`);
+ if(dp.length)I.push(`<b>Repetidos:</b> ${dp.length} nombres de referido aparecen más de una vez${dp.some(x=>x.rf>1)?' (algunos por distintos referidores)':''}.`);
+ if(pend)I.push(`<b>Pagos:</b> ${pend} referidos contratados aún sin pago.`);
+ if(QT)QR=ask(QT,l);$('v').innerHTML=qaCard()+`<div class="card"><h4>Hallazgos automáticos <small>· con los filtros actuales</small></h4>${I.map(x=>`<div class="ins">${x}</div>`).join('')}</div>`+
+ kp([[N,'Referidores'],[pc(one,N),'Refirieron 1 sola vez'],[pw,'Referidores con 5+'],[pc(tpN,tot),'Aporta el top 10%'],[pc(s.con,l.length),'Conversión global'],[bu.length,'Ráfagas (3+ en un día)'],[dp.length,'Referidos repetidos']])+
+ `<div class="gr"><div class="card"><h4>Referidores según cuántas veces refieren</h4><div class="cv"><canvas id="p1"></canvas></div></div><div class="card"><h4>Volumen vs conversión <small>· referidores con 3+</small></h4><div class="cv"><canvas id="p2"></canvas></div></div><div class="card"><h4>Referidores nuevos vs recurrentes por mes <small>· nuevo = 1ª vez en el periodo visible</small></h4><div class="cv"><canvas id="p3"></canvas></div></div><div class="card"><h4>Referidos por día del mes <small>· ¿efecto quincena?</small></h4><div class="cv"><canvas id="p4"></canvas></div></div></div>`+heat(l)+
+ `<div class="card"><h4>Calidad de referidores <small>· 3+ referidos, vs conversión global ${pc(s.con,l.length)}</small></h4>${tb(['Referidor','Referidos','Contratados','% conv.','vs global','Pagados','Señal'],[0,6],q3.slice(0,25).map(o=>[esc(o.n),'<b>'+o.s.n+'</b>',o.s.con,(o.cv*100).toFixed(0)+'%',((o.cv-gc)*100>=0?'+':'')+((o.cv-gc)*100).toFixed(0)+' pts',o.s.pg,o.s.con===0?'🔴 Volumen sin contratación':o.cv>=gc+.15?'🟢 Alta conversión':'']))}</div>`+
+ `<div class="card"><h4>Afinidad · referidores que concentran sucursal o puesto <small>(≥70%)</small></h4>${tb(['Referidor','Referidos','Sucursal dominante','Puesto dominante'],[0,2,3],af.slice(0,25).map(x=>[esc(x.o.n),'<b>'+x.o.s.n+'</b>',esc(x.su[0])+' ('+x.su[1]+')',esc(x.pu[0])+' ('+x.pu[1]+')']))}</div>`+
+ `<div class="gr"><div class="card"><h4>Ráfagas · 3+ referidos del mismo referidor en un día</h4>${tb(['Referidor','Día','Referidos'],[0,1],bu.slice(0,15).map(b=>[esc(b[0]),b[1],'<b>'+b[2]+'</b>']))}</div><div class="card"><h4>Días con pico inusual <small>(promedio ${mu.toFixed(1)}/día)</small></h4>${tb(['Día','Referidos'],[0],sp.map(d=>[d[0],'<b>'+d[1]+'</b>']))}</div></div>`+
+ `<div class="card"><h4>Referidos repetidos <small>· mismo nombre más de una vez</small></h4>${tb(['Referido','Veces','Referidores distintos','Folios'],[0,3],dp.slice(0,20).map(d=>[esc(d.n),'<b>'+d.c+'</b>',d.rf>1?'<span class="bad">'+d.rf+'</span>':d.rf,esc(d.f)]))}</div>`+mtx(l,'sucursal','puesto','Sucursal × Puesto (dónde se concentran los referidos)',20,8);
+ bar('p1',['1 vez','2','3','4','5 o más'],bk);
+ ch('p2',{type:'scatter',data:{datasets:[{data:q3.map(o=>({x:o.s.n,y:+(o.cv*100).toFixed(0)})),backgroundColor:'#4d6b00'}]},options:OP({scales:{x:{title:{display:true,text:'Referidos'},ticks:{precision:0}},y:{title:{display:true,text:'% contratados'},min:0,max:100}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>q3[c.dataIndex].n+': '+c.raw.x+' ref · '+c.raw.y+'%'}}}})});
+ ch('p3',{type:'bar',data:{labels:ms,datasets:[{label:'Nuevos',data:nw,backgroundColor:'#93d502'},{label:'Recurrentes',data:rc,backgroundColor:'#4d6b00'}]},options:OP({plugins:{legend:{display:true}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}})});
+ bar('p4',s.dm.map((_,i)=>i+1),s.dm)}
+let QT='',QR='';
+const QS=['¿Quién es la persona que más ha referido?','¿Quiénes son los 5 referidores con más contratados?','¿Quién tiene mejor conversión?','¿Qué sucursal tiene más referidos?','¿Qué puesto convierte mejor?','¿Qué día de la semana se refiere más?','¿Cuántos contratados siguen sin pago?','¿Hay referidos repetidos?','¿Cuántos referidores refirieron una sola vez?'];
+function qaCard(){return`<div class="card"><h4>Pregúntale a los datos <small>· responde con los filtros actuales</small></h4><div class="fl"><input id="qi" style="flex:1;min-width:260px" placeholder="Ej: ¿Quién es la persona que más ha referido?" value="${esc(QT)}" onkeydown="if(event.key==='Enter')qa()"><button onclick="qa()">Preguntar</button></div><div style="margin-top:.6rem;display:flex;gap:.4rem;flex-wrap:wrap">${QS.map(x=>`<button class="g" style="text-transform:none;font-weight:500" onclick="document.getElementById('qi').value=this.textContent;qa()">${esc(x)}</button>`).join('')}</div><div id="qo">${QR}</div></div>`}
+function qa(){const q=document.getElementById('qi').value.trim(),o=document.getElementById('qo');QT=q;
+ if(!q){QR='';o.innerHTML='';return}QR=ask(q,getD());o.innerHTML=QR}
+function ask(q,l){const A=h=>`<div class="ins">${h}</div>`;if(!l.length)return A('No hay referidos con los filtros actuales.');
+ const N=' '+norm(q)+' ',has=(...w)=>w.some(x=>N.includes(x)),s=stats(l),lst=r=>'<ol style="margin:.3rem 0 0 1.2rem">'+r.map(x=>'<li>'+x+'</li>').join('')+'</ol>',
+ g=[...grp(l,r=>r.refiere)].filter(([x])=>x!==NA).map(([x,a])=>({n:x,a,s:stats(a)})),m=N.match(/\b(\d{1,2})\b/),pl=has(' QUIENES ',' CUALES ',' TOP ',' RANKING '),k=m?+m[1]:(pl?5:1),sg=has(' MENOS ',' MENOR ',' PEOR ')?-1:1,w=sg>0?'más':'menos',
+ top=(a,f)=>[...a].sort((x,y)=>sg*(f(y)-f(x))).slice(0,k),fr=o=>`${esc(o.n)} — ${o.s.n} referidos, ${o.s.con} contratados (${pc(o.s.con,o.s.n)}), ${o.s.pg} pagados`,cvq=has('CONVERS','CONVIERT','EFECTIV','CALIDAD');
+ const nm=g.filter(o=>{const t=norm(o.n).split(' ').filter(x=>x.length>2);return t.length&&t.every(x=>N.includes(x))}).sort((a,b)=>b.n.length-a.n.length)[0];
+ if(nm){const a=nm.a,su=dom(a,'sucursal'),pu=dom(a,'puesto');return A(`<b>${esc(nm.n)}</b>: ${nm.s.n} referidos, ${nm.s.con} contratados (${pc(nm.s.con,nm.s.n)}), ${nm.s.pg} pagados y ${a.filter(r=>r.con&&!r.pg).length} contratados sin pago. Sucursal principal: ${esc(su[0])} (${su[1]}); puesto principal: ${esc(pu[0])} (${pu[1]}). Primer referido ${fdt(nm.s.f)}, último ${fdt(nm.s.la)}.`+lst([...a].sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,10).map(r=>`${esc(r.referido)} · ${esc(r.estatus)} · ${esc(r.puesto)} · ${esc(r.sucursal)}`)))}
+ if(has('PENDIENTE','SIN PAGO','POR PAGAR','NO PAGAD','SIGUEN SIN')){const p=l.filter(r=>r.con&&!r.pg),pr=[...grp(p,r=>r.refiere)].sort((a,b)=>b[1].length-a[1].length).slice(0,5);return A(`<b>${p.length}</b> referidos contratados siguen sin pago.`+(p.length?' Quiénes tienen más pendientes:'+lst(pr.map(([n,a])=>esc(n)+' — '+a.length)):''))}
+ if(has('REPETID','DUPLIC')){const d=[...grp(l.filter(r=>r.rn),r=>r.rn)].filter(([,a])=>a.length>1).sort((a,b)=>b[1].length-a[1].length);return A(d.length?`<b>${d.length}</b> nombres de referido aparecen más de una vez:`+lst(d.slice(0,5).map(([,a])=>`${esc(a[0].referido)} — ${a.length} veces, ${new Set(a.map(r=>r.refiere)).size} referidor(es)`)):'No hay referidos repetidos.')}
+ if(has('RAFAGA','MISMO DIA','UN SOLO DIA','EN UN DIA')){const b=[];for(const o of g)for(const[d,c]of o.s.dy)if(c>=2)b.push([o.n,d,c]);b.sort((x,y)=>y[2]-x[2]);return A(b.length?'Referidores con más referidos en un mismo día:'+lst(b.slice(0,5).map(x=>`${esc(x[0])} — ${x[2]} el ${x[1]}`)):'Nadie refirió más de uno en un mismo día.')}
+ if(has('ULTIMOS','ULTIMA SEMANA','RECIENTE','ESTA SEMANA','7 DIAS')){const d=new Date();d.setDate(d.getDate()-7);const r=l.filter(x=>x.t&&x.t>=d),rf=[...grp(r,x=>x.refiere)].sort((a,b)=>b[1].length-a[1].length).slice(0,3);return A(`En los últimos 7 días hay <b>${r.length}</b> referidos de ${new Set(r.map(x=>x.refiere)).size} referidores.`+(r.length?' Los que más: '+rf.map(([n,a])=>esc(n)+' ('+a.length+')').join(', ')+'.':''))}
+ const ct=has('CONTRAT'),dm=(key,lab)=>{const d=[...grp(l,r=>r[key])].filter(([x])=>x!==NA).map(([x,a])=>({n:x,a,s:stats(a)})),f=cvq?o=>o.s.con/o.s.n:ct?o=>o.s.con:o=>o.s.n,a=top(cvq?d.filter(o=>o.s.n>=5):d,f);return A(`<b>${lab} con ${w} ${cvq?'conversión (mín. 5 referidos)':ct?'contratados':'referidos'}:</b>`+lst(a.map(o=>`${esc(o.n)} — ${o.s.n} referidos, ${o.s.con} contratados (${pc(o.s.con,o.s.n)}), ${new Set(o.a.map(r=>r.refiere)).size} referidores`)))};
+ if(has('SUCURSAL'))return dm('sucursal','Sucursal');if(has('PUESTO'))return dm('puesto','Puesto');if(has('CIUDAD'))return dm('ciudad','Ciudad');if(has('ESTATUS'))return dm('estatus','Estatus');
+ if(has(' HORA ',' HORAS '))return A(s.peak==null?'Las fechas no traen hora.':`La hora con más referidos es <b>${hh(s.peak)}</b> (${s.hr[s.peak]} referidos).`);
+ if(has(' MES ',' MESES ')){const ms=[...grp(l.filter(r=>r.t),r=>mk(r.t))].sort((a,b)=>sg*(b[1].length-a[1].length)).slice(0,3);return A(`Meses con ${w} referidos:`+lst(ms.map(([x,a])=>x+' — '+a.length)))}
+ if(has(' DIA ',' DIAS ','SEMANA','QUINCENA')){const i=s.wd.indexOf(Math.max(...s.wd)),dd=[...s.dy].sort((a,b)=>b[1]-a[1])[0],q1=s.dm.slice(0,15).reduce((a,b)=>a+b,0),tt=s.dm.reduce((a,b)=>a+b,0);return A(`El día de la semana con más referidos es <b>${['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][i]}</b> (${s.wd[i]}, ${pc(s.wd[i],tt)}).`+(dd?` La fecha más fuerte fue ${dd[0]} con ${dd[1]}.`:'')+` Del día 1 al 15 del mes entra el ${pc(q1,tt)}.`)}
+ if(has('UNA SOLA VEZ','1 SOLA VEZ','RECURRENT','REPITEN','SOLO UNA','UNICA VEZ')){const one=g.filter(o=>o.s.n===1).length,rp=g.filter(o=>o.s.n>1);return A(`<b>${one}</b> de ${g.length} referidores (${pc(one,g.length)}) refirieron una sola vez; <b>${rp.length}</b> repiten.`+(rp.length?' Los más constantes:'+lst([...rp].sort((a,b)=>b.s.n-a.s.n).slice(0,5).map(fr)):''))}
+ if(has('CUANTOS','CUANTAS','TOTAL','PROMEDIO','RESUMEN')&&!has('QUIEN','PERSONA'))return A(`<b>${l.length}</b> referidos de <b>${g.length}</b> referidores (promedio ${(l.length/g.length).toFixed(1)} por referidor). Contratados: ${s.con} (${pc(s.con,l.length)}), pagados: ${s.pg} (${pc(s.pg,l.length)}), sin pago: ${l.length-s.pg}.`);
+ if(cvq){const a=top(g.filter(o=>o.s.n>=3),o=>o.s.con/o.s.n);return A(`<b>Referidores con ${w} conversión</b> (mín. 3 referidos):`+lst(a.map(fr)))}
+ if(has('QUIEN','PERSONA','REFERIDOR',' MAS ',' TOP ',' MEJOR')){const f=ct?o=>o.s.con:has('PAGAD')?o=>o.s.pg:o=>o.s.n,lab=ct?'contratados':has('PAGAD')?'pagados':'referidos',a=top(g,f),ties=g.filter(o=>f(o)===f(a[0])).length;return A(`<b>Referidor(es) con ${w} ${lab}:</b>`+lst(a.map(fr))+(k===1&&ties>1?`<div class="mu">Hay empate: ${ties} referidores con ${f(a[0])}.</div>`:''))}
+ return A('No entendí la pregunta. Prueba con: "¿quién ha referido más?", "¿qué sucursal convierte mejor?", "¿cuántos contratados siguen sin pago?", "¿qué día se refiere más?" o escribe el nombre de un referidor.')}
+function srt(k){SORT.d=SORT.k===k?-(SORT.d||-1):-1;SORT.k=k;R()}
+function sel(n){SEL=SEL===n?null:n;R()}
+function refs(l){const g=[...grp(l,r=>r.refiere)].map(([n,a])=>({n,a,s:stats(a)})),sk=SORT.k||'n',dr=SORT.d||-1,F={n:o=>o.s.n,nm:o=>o.n,con:o=>o.s.con,cv:o=>o.s.con/o.s.n,pg:o=>o.s.pg,md:o=>o.s.maxd,la:o=>+(o.s.la||0)}[sk];
+ g.sort((x,y)=>(F(x)>F(y)?1:F(x)<F(y)?-1:0)*dr);const th=(t,k)=>`<th class="${k==='nm'?'l':''}" onclick="srt('${k}')">${t}${sk===k?(dr<0?' ▼':' ▲'):''}</th>`,sl=SEL,L=sl?l.filter(r=>r.refiere===sl):[],sL=stats(L);
+ $('v').innerHTML=kp([[g.length,'Referidores'],[l.length,'Referidos'],[(l.length/g.length).toFixed(1),'Promedio por referidor'],[g[0]?esc([...g].sort((a,b)=>b.s.n-a.s.n)[0].n):'—','Líder']])+
+ `<div class="card"><h4>Ranking de referidores <small>· clic en una fila para ver sus referidos · clic en encabezado para ordenar</small></h4><div class="tw"><table><thead><tr><th>#</th>${th('Referidor','nm')}${th('Total','n')}<th>%</th>${th('Contratados','con')}${th('% conv.','cv')}${th('Pagados','pg')}<th>Por pagar</th><th class="l">Sucursal principal</th><th class="l">Puesto principal</th>${th('Máx. en un día','md')}<th>Primer ref.</th>${th('Último ref.','la')}</tr></thead><tbody>
+ ${g.map((o,i)=>{const su=dom(o.a,'sucursal'),pu=dom(o.a,'puesto');return`<tr class="${sl===o.n?'s':''}" onclick="sel(this.dataset.n)" data-n="${esc(o.n)}" style="cursor:pointer"><td>${i+1}</td><td class="l">${esc(o.n)}</td><td><b>${o.s.n}</b></td><td>${pc(o.s.n,l.length)}</td><td>${o.s.con}</td><td>${pc(o.s.con,o.s.n)}</td><td>${o.s.pg}</td><td>${o.a.filter(r=>r.con&&!r.pg).length}</td><td class="l">${esc(su[0])} (${su[1]})</td><td class="l">${esc(pu[0])} (${pu[1]})</td><td>${o.s.maxd||'—'}</td><td>${fdt(o.s.f)}</td><td>${fdt(o.s.la)}</td></tr>`}).join('')}</tbody></table></div></div>`+
+ (sl?`<h4 style="margin:1.2rem 0 0;font-size:.9rem">DETALLE · ${esc(sl)}</h4>`+kp([[sL.n,'Referidos'],[sL.con,'Contratados'],[pc(sL.con,sL.n),'Conversión'],[sL.pg,'Pagados'],[sL.days||'—','Días con referidos'],[sL.maxd||'—','Máx. en un día']])+`<div class="card"><h4>Sus referidos</h4>${tbl(L,500)}</div>`:'<p class="mu" style="margin-top:.8rem">Selecciona un referidor para ver el detalle de sus referidos.</p>')}
+function rkt(l,k,t,o,ol){const g=[...grp(l,r=>r[k])].map(([n,a])=>({n,a,s:stats(a)})).sort((x,y)=>y.s.n-x.s.n);
+ return`<div class="card"><h4>${t} <small>(${g.length})</small></h4>${tb(['#',NOM[k],'Total','%','Contratados','% conv.','Pagados','Referidores',ol],[1,8],g.map((x,i)=>{const d=dom(x.a,o);return[i+1,esc(x.n),'<b>'+x.s.n+'</b>',pc(x.s.n,l.length),x.s.con,pc(x.s.con,x.s.n),x.s.pg,new Set(x.a.map(r=>r.refiere)).size,esc(d[0])+' ('+d[1]+')']}))}</div>`}
+function sp(l){$('v').innerHTML=rkt(l,'sucursal','Ranking por sucursal','puesto','Puesto principal')+rkt(l,'puesto','Ranking por puesto','sucursal','Sucursal principal')+mtx(l,'sucursal','estatus','Sucursal × Estatus',25)+mtx(l,'puesto','estatus','Puesto × Estatus',25)+mtx(l,'sucursal','puesto','Sucursal × Puesto',25,10)}
+function diagH(){const D=DIAG;if(!D)return'';const T=r=>'<table>'+r.map(x=>'<tr><td>'+x[0]+'</td><td><b>'+x[1]+'</b></td></tr>').join('')+'</table>',R_=D.referidos,P=D.pagos,X=D.cruce,F=D.final,N=X.foliosEnPagosNoEnReferidos;
+ let h='<h4>Hoja Referidos</h4>'+T([['Filas con datos en la hoja',R_.filasHoja],['Con folio (las que muestra el dashboard)',R_.conFolio],['Sin folio (NO se muestran)',R_.sinFolioExcluidas>0?'<span class="bad">'+R_.sinFolioExcluidas+'</span>':0],['Folios repetidos',R_.foliosDuplicados>0?'<span class="bad">'+R_.foliosDuplicados+'</span>':0]]);
+ h+='<h4>Columnas detectadas en Referidos</h4>'+T(D.columnas.map(c=>[esc(c.campo),c.encabezado?esc(c.encabezado):'<span class="bad">❌ no encontrada</span>']));
+ h+='<h4>Hoja de pagos</h4>'+T([['Estado',P.hojaOk?'✅ encontrada':'<span class="bad">❌ '+esc(P.aviso||'no encontrada')+'</span>'],['Fila de encabezados',P.filaEnc||'—'],['Columna folio',esc(P.colFolio||'—')],['Columna nombre',esc(P.colNombre||'—')],['Columna M (pago)',esc(P.colM||'—')],['Filas leídas',P.filas],['Filas pagadas',P.pagadas],['Pagadas sin folio',P.sinFolioPagadas]]);
+ h+='<h4>Cruce Referidos ↔ Pagos</h4>'+T([['Relacionados por folio',X.porFolio],['Relacionados por nombre exacto',X.porNombre],['Relacionados por nombre aproximado',X.porNombreAprox],['Sin fila en pagos (= no pagado)',X.sinCoincidencia],['Folios en pagos que NO existen en Referidos',N.total>0?'<span class="bad">'+N.total+' ('+N.pagados+' pagados)</span>':0]]);
+ if(N.muestra.length)h+='<p class="mu">Ejemplos: '+esc(N.muestra.join(', '))+(N.total>N.muestra.length?'…':'')+'</p>';
+ if(X.muestraSinCoincidencia&&X.muestraSinCoincidencia.length)h+='<p class="mu">Sin coincidencia, ejemplos: '+esc(X.muestraSinCoincidencia.join(' | '))+'</p>';
+ if(P.columnas&&P.columnas.length)h+='<h4>Columnas de la hoja de pagos</h4><p class="mu">'+P.columnas.map(c=>'<b>'+esc(c.col)+'</b> '+esc(c.enc)).join(' · ')+'</p>';
+ h+='<h4>Valores de la columna M y cómo se clasifican</h4><table>'+P.valores.map(v=>'<tr><td>'+esc(v.valor)+'</td><td><b>'+v.n+'</b></td><td>'+(v.pagado?'✅ pagado':'— no pagado')+'</td></tr>').join('')+'</table>';
+ h+='<h4>Resultado en el dashboard</h4>'+T([['Filas totales',F.total],['Pagados',F.pagados+' ('+F.pagadosConFolio+' con folio + '+F.sinFolio+' sin folio)']]);
+ return`<details class="card"><summary style="cursor:pointer;font-weight:700">🔍 Verificación contra el Sheets (para comparar números)</summary><div class="dg">${h}</div></details>`}
+function pag(l,s){const a=l.filter(r=>r.con&&!r.pg),b=l.filter(r=>r.pg&&!r.con&&r.tipo!=='SIN FOLIO');
+ $('v').innerHTML=kp([[s.pg,'Pagados'],[l.length-s.pg,'Por pagar'],[a.length,'Contratados sin pago'],[b.length,'Pagados sin estatus contratado']])+`<div class="gr">${brk(a,'refiere','Contratados sin pago · por referidor')}${brk(a,'sucursal','Contratados sin pago · por sucursal')}</div>`+
+ `<div class="card"><h4>Contratados sin pago <small>(${a.length})</small></h4>${a.length?tbl(a,200):'<p class="mu">Sin pendientes</p>'}</div><div class="card"><h4>Pagados sin estatus contratado <small>(${b.length})</small></h4>${b.length?tbl(b,200):'<p class="mu">Sin casos</p>'}</div>`+diagH()}
+function det(l){$('v').innerHTML=`<div class="card"><h4>Detalle <small>(${l.length}${l.length>1000?' · se muestran los 1000 más recientes':''})</small></h4>${tbl(l,1000)}</div>`}
+function csv(){const cols=['folio','fecha','tipo','estatus','refiere','referido','sucursal','puesto','estado','ciudad','formato','folio_vacante','pagado','pago_valor'],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+[cols.join(','),...FIL.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n')],{type:'text/csv;charset=utf-8'}));a.download='referidos_'+ymd(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const NT={res:'Resumen',pat:'Análisis',ref:'Referidores',sp:'Sucursal · Puesto',pag:'Pagos'};
+async function pdf(todas){const bs=document.querySelectorAll('.pb'),btn=bs[todas?1:0],tx=btn.textContent,tab0=TAB,th0=document.documentElement.dataset.theme;bs.forEach(b=>b.disabled=true);
+ try{const{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),M=10,W=277,UH=190;
+ document.documentElement.dataset.theme='light';document.body.classList.add('pdf');let first=true;
+ for(const t of(todas?Object.keys(NT):[NT[tab0]?tab0:'res'])){TAB=t;R();btn.textContent='Generando… '+NT[t];await new Promise(r=>setTimeout(r,250));
+  if(!first)doc.addPage();first=false;
+  const l=getD(),f=[$('fd').value&&'Desde '+$('fd').value,$('fh').value&&'Hasta '+$('fh').value,$('ft').value&&'Tipo: '+$('ft').value,$('fe').value&&'Estatus: '+$('fe').value,$('fs').value&&'Sucursal: '+$('fs').value,$('fu').value&&'Puesto: '+$('fu').value].filter(Boolean).join(' · ')||'Sin filtros';
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Dashboard de Referidos · '+NT[t],M,14);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(f+' · '+l.length+' referidos · Generado '+new Date().toLocaleString('es-MX'),M,19);
+  let y=24;const v=$('v'),k=W/v.clientWidth;
+  const put=(cv,h)=>{if(y+h>200){doc.addPage();y=M}doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',M,y,Math.min(W,cv.width/1.6*k),h);y+=h+3};
+  for(const el of[...v.children]){if(!el.offsetHeight)continue;const c=await html2canvas(el,{scale:1.6,backgroundColor:'#ffffff',logging:false}),h=el.offsetHeight*k;
+   if(h<=UH)put(c,h);else{const sh=Math.floor(c.height*UH/h);for(let o=0;o<c.height;o+=sh){const hg=Math.min(sh,c.height-o),q=document.createElement('canvas');q.width=c.width;q.height=hg;q.getContext('2d').drawImage(c,0,o,c.width,hg,0,0,c.width,hg);put(q,hg*h/c.height)}}}}
+ doc.save('dashboard_referidos_'+new Date().toISOString().slice(0,10)+'.pdf')}
+ catch(e){alert('No se pudo generar el PDF: '+e.message)}
+ finally{document.body.classList.remove('pdf');document.documentElement.dataset.theme=th0;TAB=tab0;R();btn.textContent=tx;bs.forEach(b=>b.disabled=false)}}
+cargar();setInterval(()=>{if(!document.hidden)cargar(true)},300000);
 </script>
 </body>
 </html>
